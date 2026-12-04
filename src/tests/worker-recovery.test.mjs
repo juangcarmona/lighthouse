@@ -923,6 +923,22 @@ test('technical causes share the existing two-retry budget and exact thirty-minu
   }
 });
 
+test('a retained adopter prerequisite failure never enters short-run recovery', async () => {
+  const f = fixture();
+  const failure = { phase: 'preflight', code: 'adopter-prerequisite', message: 'Repair the declared mandatory verification input.' };
+  const readArtifact = async (api, repo, runId, artifact, file) => file === 'runtime.json' ? { sourceRevision: sha, failure } : file === 'envelope.json' ? null : f.readArtifact(api, repo, runId, artifact, file);
+  const evidence = await readFailureEvidence(f.api, repository, f.request, f.run, f.jobs, readArtifact);
+  assert.deepEqual(evidence.failure, failure);
+  assert.equal(decide(f, { evidence }).state, 'blocked');
+  assert.equal(decide(f, { evidence }).cause, 'substantive-failure');
+  for (const diagnostic of [{ ...failure, code: 'other' }, { ...failure, phase: 'execution' }]) {
+    assert.equal(classifyTechnicalFailure({ ...f, evidence: { ...evidence, failure: diagnostic } }), 'short-run');
+  }
+  const result = await prepareRecovery(f.api, repository, owner, 7, f.maintenance, true, Date.now(), readArtifact);
+  assert.equal(result.observations[0].state, 'blocked');
+  assert.equal(f.calls.some(call => call.path.endsWith('/dispatches')), false);
+});
+
 test('technical diagnostics authenticate the check URL, distinguish check/job IDs and ignore quoted or resumed errors', async () => {
   const f = fixture();
   Object.assign(f.jobs[1], { id: 900, check_run_url: 'https://api.github.com/repos/owner/repo/check-runs/901', completed_at: '2020-01-01T00:20:00Z' });

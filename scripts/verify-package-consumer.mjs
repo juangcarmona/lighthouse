@@ -275,7 +275,7 @@ if (args[1] === '--method' && args[2] === 'POST') {
     process.exit(1);
   }
 
-  const pdac = consumerRun(process.execPath, ['--test', join(root, 'src/tests/product-definition.test.mjs')], root, { LIGHTHOUSE_TEST_PACKED_CLI: bin, LIGHTHOUSE_TEST_PACKED_SDLC: join(temp, 'node_modules/@juangcarmona/lighthouse-sdlc'), LIGHTHOUSE_TEST_PACKED_PROVIDER: join(temp, 'node_modules/.bin/prodshape') });
+  const pdac = consumerRun(process.execPath, ['--test', join(root, 'src/tests/product-definition.test.mjs'), join(root, 'src/tests/implementation-preflight.test.mjs')], root, { LIGHTHOUSE_TEST_PACKED_CLI: bin, LIGHTHOUSE_TEST_PACKED_SDLC: join(temp, 'node_modules/@juangcarmona/lighthouse-sdlc'), LIGHTHOUSE_TEST_PACKED_PROVIDER: join(temp, 'node_modules/.bin/prodshape') });
   if (pdac.status !== 0) throw new Error(pdac.stdout + pdac.stderr);
   console.log(pdac.stdout);
   console.log('CLI package installs and verifies against the adopter checkout.');
