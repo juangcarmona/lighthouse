@@ -1,5 +1,12 @@
 # @juangcarmona/lighthouse-sdlc
 
+## 0.30.3
+
+### Patch Changes
+
+- Updated dependencies [044479a]
+  - @juangcarmona/lighthouse-ui@0.2.2
+
 ## 0.30.2
 
 ### Patch Changes
