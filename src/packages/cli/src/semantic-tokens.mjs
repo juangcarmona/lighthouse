@@ -60,7 +60,9 @@ export async function resolveVisualAuthority({ root, manifest, managedFiles, ins
   }
   const primitives = metadata(managedFiles[guidePath]);
   if (!text(installed.tokens)) throw new Error('installed UI token export is missing');
-  const definitions = [...installed.tokens.matchAll(/(--lh-[a-z0-9-]+)\s*:/gu)].map(match => match[1]);
+  const tokenSource = masked(installed.tokens);
+  if (tokenSource.incomplete) throw new Error('installed UI token export has an unterminated comment or string');
+  const definitions = [...tokenSource.value.matchAll(/(?:^|[;{])\s*(--lh-[a-z0-9-]+)\s*:/gu)].map(match => match[1]);
   const roles = new Set(definitions);
   if (primitives.some(role => !roles.has(role)) || ['--lh-canvas', '--lh-surface', '--lh-text', '--lh-action', '--lh-border', '--lh-focus'].some(role => !roles.has(role))) throw new Error('installed token export and guide roles are missing or inconsistent');
   return { roles, primitives: new Set(primitives), evidence: { guide: guidePath, skill: skillPath, package: { name: installed.name, version: installed.version }, source: installed.source, tokenHash: hash(installed.tokens), guideHash: hash(managedFiles[guidePath]) } };

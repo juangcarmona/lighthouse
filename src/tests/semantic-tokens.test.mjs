@@ -193,6 +193,17 @@ test('canonical definitions are authority inputs and remain unchanged', async t 
   assert.equal(context.installed.tokens, tokens);
 });
 
+test('comments, strings and property-name suffixes cannot invent canonical roles', async t => {
+  const context = await fixture(t);
+  context.installed.tokens += '\n/* documentation: --lh-ghost: red; */\n:root { content: "--lh-phantom: red;"; prefix--lh-suffix: red; }';
+  const authority = await resolveVisualAuthority(context);
+  for (const role of ['--lh-ghost', '--lh-phantom', '--lh-suffix']) {
+    assert.equal(authority.roles.has(role), false, role);
+    await context.write('src/app.css', `.a { color: var(${role}); }`);
+    assert.equal((await checkSemanticTokens(context)).status, 'failed', role);
+  }
+});
+
 test('inventory reports exclusions, generated and uninspected inputs; zero-file coverage fails', async t => {
   const context = await fixture(t);
   context.manifest.semanticTokens.files.push('dist/generated.css');
