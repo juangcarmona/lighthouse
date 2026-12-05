@@ -449,7 +449,7 @@ async function main(command) {
       checkHandoff(prior, result, issue, answers, route.productResume?.head ?? revision, route.predecessor.runId);
     }
     if (stage === 'implement' && issue.labels.some(x => x.name === 'future')) {
-      await publishRoutingHandoff(api, issueNumber, `${repo}:future:${env.GITHUB_RUN_ID}`, renderHandoff({ status: 'blocked', stage, happened: 'Implementation paused by future label. No worker was dispatched and no candidate was published by this request.', action: 'Owner: remove the future label when ready, then request implement again unless an implement label is already pending.', next: 'Removing future resumes only a pending implement label; otherwise a new explicit request is required. This pause does not authorize merge.', details: `[Routing execution](https://github.com/${repo}/actions/runs/${env.GITHUB_RUN_ID})` }));
+      await publishRoutingHandoff(api, issueNumber, `${repo}:future:${env.GITHUB_RUN_ID}`, renderHandoff({ status: 'blocked', stage, happened: 'Implementation paused by future label. This attempt dispatched no worker and published no candidate.', action: 'Owner: remove the future label when ready, then request implement again unless an implement label is already pending.', next: 'Removing future resumes only a pending implement label; otherwise a new explicit request is required. This notice does not authorize merge.', details: `[Routing execution](https://github.com/${repo}/actions/runs/${env.GITHUB_RUN_ID})` }));
       await output('send', 'false');
       await summary('Implementation paused by future label. No worker dispatched. Follow the issue handoff to resume.');
       return;
