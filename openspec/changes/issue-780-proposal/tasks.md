@@ -9,7 +9,7 @@
 
 ## 2. CLI adoption and distribution
 
-- [ ] 2.1 Integrate the checker into verification, schema and catalog without changing existing guardrails; verify selected/unselected behavior and reviewed upgrades in CLI tests, package file assertions and the existing clean packed-consumer script.
+- [x] 2.1 Integrate the checker into verification, schema and catalog without changing existing guardrails; verify selected/unselected behavior and reviewed upgrades in CLI tests, package file assertions and the existing clean packed-consumer script.
 
 ## 3. Unchanged gallery qualification
 
@@ -17,7 +17,7 @@
 
 ## 4. Candidate integration
 
-- [ ] 4.1 Run required repository, Markdown, citation and strict plan checks; retain completed receipts, product traceability, instruction/code reviews and retrospective with an accurate final assessment.
+- [x] 4.1 Run required repository, Markdown, citation and strict plan checks; retain completed receipts, product traceability, instruction/code reviews and retrospective with an accurate final assessment.
 
 ## Workflow follow-up
 

@@ -1,0 +1,95 @@
+{
+  "kind": "maintainer-local-browser-verification",
+  "sourceRevision": "37f144a7dfe790a507638b3fd2b3c92065ce3e62",
+  "renderingInputs": [
+    {
+      "path": "assets/lighthouse-icon.svg",
+      "sha256": "775e7674efa07f17ac02d10d321bbd591813bc4ba0ddc0c9f26f2eb4a1d42903"
+    },
+    {
+      "path": "src/gallery/gallery.css",
+      "sha256": "f9978278c82fd826db0d4b5e6db0d50df0abf376aec532a9b8928ff580c9a0a5"
+    },
+    {
+      "path": "src/gallery/gallery.js",
+      "sha256": "3e764121d82cd052ede2a1bc059f52f3826bc82cf0bba02b867fc13a4743ab75"
+    },
+    {
+      "path": "src/gallery/index.html",
+      "sha256": "4bea766695628898d7a1a619cc9ca248f0c4fabb19ddd96c775d30b846ea96f5"
+    },
+    {
+      "path": "src/gallery/theme.js",
+      "sha256": "a61fa3fcdf2b9e204091c1cd3764ed4d7bcaf4ba59e5de78d1c4102458af839c"
+    },
+    {
+      "path": "src/packages/ui/components.css",
+      "sha256": "b70f16a82e9ba14d9fc43bc3e66df0c5eda86d7fcf41d48de4bb4c5693666fc9"
+    },
+    {
+      "path": "src/packages/ui/index.css",
+      "sha256": "48e1c1b83b4b35f32dff9d2a9fc48baeb11ccec42f36fa09cf33009d2922cfaa"
+    },
+    {
+      "path": "src/packages/ui/tokens.css",
+      "sha256": "031bd3ff360b2953443cb22ad003d1cfedc1abf410aa676a45694fb400d44804"
+    }
+  ],
+  "screenshots": [
+    {
+      "name": "desktop-dark.png",
+      "sha256": "b1b26a74f725cfcc70f091373a76f25a4d0cfff1bdfaa3b9b857aa034c6b30b3"
+    },
+    {
+      "name": "desktop-light.png",
+      "sha256": "f17034b0586156428eeb77518396ac90332c39a79d25322da245d1cb433e3c87"
+    },
+    {
+      "name": "desktop-system-dark.png",
+      "sha256": "0d242edf304c5a5dc35da914c1b6d1cc1f751b77ef0dac3ee01dd9721f329cb4"
+    },
+    {
+      "name": "desktop-system-light.png",
+      "sha256": "db7fdd9ff087de6fdc26dcae9355d85cfe0f5c6d45d38fd1bdc15515145d99f8"
+    },
+    {
+      "name": "mobile-dark.png",
+      "sha256": "0105d24df38bb466457a95d251788ddce668c981f1ee638669bde035dda47c25"
+    },
+    {
+      "name": "mobile-light.png",
+      "sha256": "561a8c168c70fe01b696fccd17eda6a2599fc9d97dc60173340f31f1be60fb37"
+    },
+    {
+      "name": "mobile-system-dark.png",
+      "sha256": "fca32f1a731aa0a3c37fc11f7ec1295c6365142546c661ca9d47173b1ddfce40"
+    },
+    {
+      "name": "mobile-system-light.png",
+      "sha256": "1f54570652374affe127b7e4688a29089c8c78b1b41cf291ca326a76503ef0ad"
+    }
+  ],
+  "tests": 14,
+  "passed": 14,
+  "failed": 0,
+  "nativeWorkerQualification": false,
+  "qualification": "Maintainer-local browser execution and retained source/output hashes; not an authenticated native worker or capture-time attestation.",
+  "receiptCreatedAt": "2026-12-05T20:30:54.194574+00:00",
+  "checkInputs": [
+    {
+      "path": "src/gallery/tests/gallery.spec.mjs",
+      "sha256": "093bc63dabd669790fd1428d854c8b6dc24f32c8cc2715b4f7b59d50d8dd7bcd"
+    },
+    {
+      "path": "src/gallery/playwright.config.mjs",
+      "sha256": "838f465b26460f462dd221ddd59fd09cd1f2e4717bfc9c199a69d837cf04f4ec"
+    },
+    {
+      "path": "src/gallery/serve.mjs",
+      "sha256": "2fc925042c786d5c2e4ab75d0198c091601358623a423a7b377bbf4d734a1bfc"
+    }
+  ],
+  "browserVersion": "Google Chrome for Testing 156.0.8078.47",
+  "nodeVersion": "v22.22.1",
+  "playwrightVersion": "1.64.1"
+}
