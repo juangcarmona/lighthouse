@@ -939,6 +939,23 @@ test('a retained adopter prerequisite failure never enters short-run recovery', 
   assert.equal(f.calls.some(call => call.path.endsWith('/dispatches')), false);
 });
 
+test('unreadable runtime evidence cannot turn a prerequisite stop into a technical retry', async () => {
+  for (const error of [Error('Artifact download unavailable'), new SyntaxError('Invalid runtime JSON')]) {
+    const f = fixture();
+    const readArtifact = async (api, repo, runId, artifact, file) => {
+      if (file === 'runtime.json') throw error;
+      return file === 'envelope.json' ? null : f.readArtifact(api, repo, runId, artifact, file);
+    };
+    const evidence = await readFailureEvidence(f.api, repository, f.request, f.run, f.jobs, readArtifact);
+    assert.equal(evidence.result, 'absent'); assert.equal(evidence.runtime, 'unknown');
+    assert.equal(decide(f, { evidence }).state, 'uncertain');
+    assert.equal(decide(f, { evidence }).cause, 'evidence-unavailable');
+    const result = await prepareRecovery(f.api, repository, owner, 7, f.maintenance, true, Date.now(), readArtifact);
+    assert.equal(result.observations[0].code, 'evidence-unavailable');
+    assert.equal(f.calls.some(call => call.path.endsWith('/dispatches')), false);
+  }
+});
+
 test('technical diagnostics authenticate the check URL, distinguish check/job IDs and ignore quoted or resumed errors', async () => {
   const f = fixture();
   Object.assign(f.jobs[1], { id: 900, check_run_url: 'https://api.github.com/repos/owner/repo/check-runs/901', completed_at: '2020-01-01T00:20:00Z' });
