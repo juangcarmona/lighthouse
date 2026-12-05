@@ -1,5 +1,18 @@
 # @juangcarmona/lighthouse
 
+## 0.13.28
+
+### Patch Changes
+
+- Updated dependencies [c8ec873]
+- Updated dependencies [4b1fb05]
+- Updated dependencies [7a6b102]
+- Updated dependencies [868640f]
+- Updated dependencies [264a848]
+- Updated dependencies [7b42e99]
+- Updated dependencies [82fc243]
+  - @juangcarmona/lighthouse-sdlc@0.30.2
+
 ## 0.13.27
 
 ### Patch Changes
