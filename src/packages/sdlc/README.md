@@ -4,6 +4,8 @@ For optional worker command presentation, see [compact output and complete diagn
 
 For original intent, source decisions and affected instruction evidence, see [change continuity](change-continuity.md). New implementation admissions require that assessment; unresolved guidance conflicts need their named owner before completion.
 
+In an instruction review, `sources` lists guidance files in the authenticated candidate repository inventory. Required installed guides, workflow prompts and skills must still be inspected; cite their exact reference and pinned package version or revision in `reason` or a relevant candidate source's `evidence`. A tracked `LIGHTHOUSE.md` can supply the candidate pointer to an ignored installed guide. The [instruction-review example](change-continuity.md) shows that representation; an ignored `node_modules` file or `/harness` path remains outside the candidate source list.
+
 Final reviews use [verified process guard dispositions](process-guards.md) to separate demonstrated guards, unqualified proposals and reasoned no-guard outcomes, retaining their evidence and maintenance owner.
 
 Use GitHub labels to request work. The router authenticates the owner, dispatches one worker and publishes its result. Installed policy can continue delivery automatically; questions, `future`, human reservations and required approvals stop it.
@@ -49,7 +51,11 @@ These actions require installed workers, enabled automation and the repository o
 | Required CI passes for a complete implementation candidate | Current PR head and adopted checks | Mark the PR ready and project `pr-ready`; wait for merge authorization. | [PR state](src/pr-state-actions.mjs) |
 | Approve the implementation PR | Completion installed; owner approval for current head and passing required checks | `integrate` assesses and performs the authorized merge. After successful post-merge CI, `review` records the retrospective and closes the issue if passed. | [Completion](completion.md) |
 
+When `future` pauses a manual implementation request, the router publishes a blocked handoff on the issue without dispatching a worker or publishing a candidate. Reobserving that request does not duplicate the handoff. Remove `future` when ready: an existing `implement` label remains the explicit continuation request; without it, request implementation again. Other authorization and publication failures still fail the execution.
+
 For direct implementation, the host scaffolds OpenSpec metadata before the agent starts. The agent preserves those fields and declares `skip_specs: true` only for a plan without specification changes. Before independent checks, the host materializes the final metadata while preserving existing provider bytes and completed implementation tasks.
+
+Before implementation invokes a model, the host checks explicit required verification files against the admitted source. An absent file requires an exact correction reason and authorized write scope for its creation. Repositories declaring Lighthouse or ProductShape adoption also need explicit, provider-valid PDaC v1alpha2 configuration and a valid accepted model. Prerequisite failures retain the source-bound preflight diagnostic, start no agent and cannot receive an automatic technical retry. Repair the adopter policy or product prerequisite, then request implementation again. Historical SDLC-only consumers without an adoption declaration remain unconfigured for this product check. The full candidate verification and independent checks still run after implementation; preflight grants no product approval or migration authority.
 
 When the admitted source already contains one completed, issue-bound archived implementation plan, the host validates its provider metadata, planning artifacts and task completion without recreating an active change. Incomplete evidence, multiple matching archives, active/archive conflicts or candidate rewrites stop requalification with a repair reason. The archive is planning evidence, not a completion receipt: independent checks, required review, forge checks and the original correction/deadline limits still apply. Adopters need the released SDLC correction and an updated workflow source/package-mode installation before retrying a real candidate; a source fix alone does not establish installed adoption.
 
@@ -213,7 +219,7 @@ Lighthouse-authored material in this package is licensed under [Apache-2.0](LICE
 
 ## Runner telemetry
 
-The [telemetry contract](telemetry.md) covers collection from first startup, native OpenCode activity, resource observations, hosted workflow artifacts, per-stream replay and optional OTLP export. Independent applications and collectors own presentation. Existing installations adopt the runner wrapper and refreshed workflow projection through their documented update routes.
+The [telemetry contract](telemetry.md) covers collection from first startup, native OpenCode activity, opt-in Claude Code usage metrics, resource observations, hosted workflow artifacts, per-stream replay and optional OTLP export. Independent applications and collectors own presentation. Existing installations adopt the runner wrapper and refreshed workflow projection through their documented update routes.
 
 ## Engineering practice evidence
 

@@ -27,7 +27,8 @@ export function classifyTechnicalFailure({ run, jobs, evidence = {} }) {
   if (run.conclusion === 'cancelled' || agent?.conclusion === 'cancelled') return 'cancelled';
   if (!['failure', 'timed_out'].includes(run.conclusion)) return 'none';
   if (evidence.result === 'present' || evidence.result === 'invalid') return 'substantive-failure';
-  if (evidence.result === 'unknown') return 'evidence-unavailable';
+  if (evidence.result === 'unknown' || evidence.runtime === 'unknown') return 'evidence-unavailable';
+  if (evidence.failure?.phase === 'preflight' && evidence.failure.code === 'adopter-prerequisite') return 'substantive-failure';
   if (['out-of-memory', 'process-limit', 'aborted', 'cancelled'].includes(evidence.execution?.status)) return 'substantive-failure';
   const failed = agent?.conclusion === 'skipped' ? jobs.find(job => ['pre_activation', 'activation'].includes(job.name) && ['failure', 'timed_out'].includes(job.conclusion)) : agent;
   const started = Date.parse(failed?.started_at), ended = Date.parse(failed?.completed_at);
@@ -48,7 +49,11 @@ export async function readFailureEvidence(api, repository, request, run, jobs, r
     const value = await readArtifact(api, repository, run.id, `${prefix}-${request.issue}-${run.run_attempt}`, 'envelope.json', true);
     evidence.result = value == null ? 'absent' : 'present';
   } catch { evidence.result = 'unknown'; }
-  try { evidence.execution = (await readArtifact(api, repository, run.id, `${prefix}-${request.issue}-${run.run_attempt}`, 'runtime.json', true))?.execution; } catch {}
+  try {
+    const runtime = await readArtifact(api, repository, run.id, `${prefix}-${request.issue}-${run.run_attempt}`, 'runtime.json', true);
+    evidence.execution = runtime?.execution;
+    evidence.failure = runtime?.failure;
+  } catch { evidence.runtime = 'unknown'; }
   const agent = jobs.find(job => job.name === 'agent');
   if (!agent?.id) return evidence;
   const prefixUrl = `https://api.github.com/repos/${repository}/check-runs/`;

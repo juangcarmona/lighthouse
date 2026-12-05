@@ -321,14 +321,15 @@ test('audit source collisions refuse without hiding source content or rewriting 
 });
 
 async function workspaceUsage(root) {
-  const paths = (await readdir(root)).filter(name => name.startsWith('lighthouse-engine-'));
+  const directory = join(root, 'lock.resources/workspaces');
+  const paths = (await readdir(directory).catch(error => { if (error.code === 'ENOENT') return []; throw error; })).filter(name => name.startsWith('lighthouse-engine-'));
   const usage = { paths, allocatedBytes: 0, apparentBytes: 0, inodes: 0 };
   async function visit(path) {
     const stat = await lstat(path);
     usage.allocatedBytes += stat.blocks * 512; usage.apparentBytes += stat.size; usage.inodes++;
     if (stat.isDirectory()) for (const name of await readdir(path)) await visit(join(path, name));
   }
-  for (const name of paths) await visit(join(root, name));
+  for (const name of paths) await visit(join(directory, name));
   return usage;
 }
 
@@ -765,8 +766,8 @@ test('a failed implementation retains its bounded candidate but cannot emit succ
     await writeFile(shim, `#!${process.execPath}\nrequire(${JSON.stringify(resourceShim)})(process.argv.slice(2));\nconst fs=require('node:fs'); const args=process.argv.slice(2); if(args[0]==='image'){console.log(JSON.stringify({entrypoint:['/usr/local/bin/lighthouse-engine']}));process.exit(0);} if(args.includes('chown'))process.exit(0);if(args.includes('--entrypoint')&&!args.some(arg=>arg.startsWith('type=bind,'))){console.log(args[args.indexOf('--entrypoint')+1]==='opencode'?'opencode v2.1.0':'v24.22.1');process.exit(0);} if(args.includes('chown')) process.exit(0); const mount=args.find(x=>x.startsWith('type=bind,src=')&&x.endsWith(',dst=/workspace')); if(mount){ const source=mount.slice(14,-15); fs.writeFileSync(source+'/demo.js','partial implementation'); for(const folder of ['node_modules','.cache']){fs.mkdirSync(source+'/'+folder);fs.writeFileSync(source+'/'+folder+'/generated',Buffer.alloc(8192));} const out=args.find(x=>x.startsWith('type=bind,src=')&&x.endsWith(',dst=/output')).slice(14,-12); fs.mkdirSync(out+'/execution'); fs.writeFileSync(out+'/execution/engine.json',JSON.stringify({signal:'SIGABRT',resources:{pidsLimit:1024,pidsPeak:1024,pidsDenied:2,oomKills:0}})); process.exitCode=134; }\n`);
     await chmod(shim, 0o755);
     const harness = await fixtureHarness(root);
-    const probe = join(root, 'lighthouse-engine-measurement-control');
-    await mkdir(probe); await writeFile(join(probe, 'data'), Buffer.alloc(8192));
+    const probe = join(root, 'lock.resources/workspaces/lighthouse-engine-measurement-control');
+    await mkdir(probe, { recursive: true }); await writeFile(join(probe, 'data'), Buffer.alloc(8192));
     const measured = await workspaceUsage(root);
     assert.equal(measured.inodes, 2); assert.ok(measured.allocatedBytes >= 8192);
     await rm(probe, { recursive: true });
@@ -834,15 +835,28 @@ test('a failed implementation retains its bounded candidate but cannot emit succ
 test('declared environment preflights before agent, validates with fresh services, and cleans failures', async () => {
   const { mkdir, chmod } = await import('node:fs/promises');
   const { spawnSync } = await import('node:child_process');
-  for (const outcome of ['success', 'missing-image', 'invalid-image-entrypoint', 'missing-sdk', 'missing-agent', 'agent-failure', 'agent-cancel', 'ownership-changed']) {
+  for (const outcome of ['success', 'missing-image', 'invalid-image-entrypoint', 'missing-sdk', 'missing-agent', 'agent-failure', 'agent-cancel', 'ownership-changed', 'missing-input', 'authorized-new-input', 'unfulfilled-new-input', 'missing-product-config', 'legacy-product', 'missing-product-version', 'current-product']) {
     const root = await mkdtemp(join(tmpdir(), 'lighthouse-environment-'));
     try {
       const work = join(root, 'work'), bin = join(root, 'bin'), runDir = join(root, 'lighthouse-1-1'), callsFile = join(root, 'calls.jsonl');
       for (const dir of [work, bin, runDir]) await mkdir(dir);
       execFileSync('git', ['init', '-q', work]);
       await writeFile(join(work, 'demo.js'), 'old'); execFileSync('git', ['-C', work, 'add', 'demo.js']);
+      if (outcome.includes('product')) {
+        await writeFile(join(work, 'lighthouse.json'), '{}');
+        if (outcome !== 'missing-product-config') {
+          await mkdir(join(work, '.product'));
+          await writeFile(join(work, '.product/config.yaml'), outcome === 'missing-product-version' ? 'product-root: docs/product\n' : `version: ${outcome === 'legacy-product' ? 'v1alpha1' : 'v1alpha2'}\nproduct-root: docs/product\n`);
+          await mkdir(join(work, 'docs/product/model'), { recursive: true });
+        }
+        execFileSync('git', ['-C', work, 'add', '.']);
+        const modules = fileURLToPath(new URL('../../node_modules', import.meta.url));
+        await writeFile(join(bin, 'npm'), `#!${process.execPath}\nconst fs=require('node:fs'),path=require('node:path'),prefix=process.argv[process.argv.indexOf('--prefix')+1];fs.symlinkSync(${JSON.stringify(modules)},path.join(prefix,'node_modules'));fs.writeFileSync(path.join(prefix,'package-lock.json'),'{}');\n`);
+        await chmod(join(bin, 'npm'), 0o755);
+      }
       const image = `sha256:${'b'.repeat(64)}`, postgresImage = `sha256:${'c'.repeat(64)}`;
       const request = { repository: 'owner/repo', runId: 'a'.repeat(64), stage: 'implement', issue: 1, sourceRevision: 'b'.repeat(40), implementation: { environment: { schemaVersion: 1, profile: 'dotnet', services: ['postgresql'] }, policy: { paths: ['demo.js'], checks: [['node', '--version']], reviewRequired: false } } };
+      if (outcome.includes('input')) request.implementation.policy = { ...request.implementation.policy, scope: 'Create the declared checker', paths: ['demo.js', 'tests/'], verification: { paths: ['tests/check.mjs'], corrections: outcome === 'missing-input' ? {} : { 'tests/check.mjs': 'Create the required independent checker.' } } };
       const envelope = { schemaVersion: 1, result: { schemaVersion: 1, runId: request.runId, stage: 'implement', gate: 'done', status: 'passed', evidence: [{ id: 'test', status: 'passed' }], missingEvidence: [], unavailableChecks: [], pendingReview: [], nextAction: 'await owner' }, effect: { type: 'issue-comment', body: 'Candidate ready.' } };
       await writeFile(join(runDir, 'request.json'), JSON.stringify(request)); await writeFile(join(runDir, 'context.json'), '{}'); await writeFile(join(root, 'prompt'), 'Implement');
       await writeFile(join(root, 'config'), JSON.stringify({ image: `sha256:${'d'.repeat(64)}`, environments: { dotnet: { image, postgresImage } }, uid: 20003, authVolume: 'fixture', model: 'fixture', lock: join(root, 'lock') }));
@@ -868,6 +882,7 @@ if(args.includes('--entrypoint') && !mount('/output')) {
 }
 if(mount('/output')) {
  fs.writeFileSync(mount('/workspace')+'/demo.js','new');
+ if(${JSON.stringify(outcome)}==='authorized-new-input') { fs.mkdirSync(mount('/workspace')+'/tests'); fs.writeFileSync(mount('/workspace')+'/tests/check.mjs','required check'); }
  if(${JSON.stringify(outcome)}==='ownership-changed') { const stateFile=require('node:path').join(require('node:path').dirname(process.argv[1]),'.docker-resource-state.json');const rows=JSON.parse(fs.readFileSync(stateFile,'utf8'));const agent=rows.find(row=>row.name.endsWith('-engine'));agent.id='f'.repeat(64);agent.owner='e'.repeat(64);fs.writeFileSync(stateFile,JSON.stringify(rows));process.exit(1); }
   if(${JSON.stringify(outcome)}==='agent-cancel') { process.kill(process.ppid, 'SIGTERM'); setTimeout(()=>process.exit(1), 1000); return; }
  if(${JSON.stringify(outcome)}==='agent-failure') process.exit(1);
@@ -892,16 +907,29 @@ if(mount('/output')) {
       } else if (outcome === 'missing-sdk' || outcome === 'missing-agent') {
         assert.notEqual(execution.status, 0); assert.equal(agents.length, 0); assert.equal(services.length, 0);
         assert.match(execution.stderr, outcome === 'missing-sdk' ? /prerequisite failed: .NET SDK/ : /prerequisite failed: OpenCode 2.1.0/);
+      } else if (['missing-input', 'missing-product-config', 'legacy-product', 'missing-product-version'].includes(outcome)) {
+        assert.notEqual(execution.status, 0); assert.equal(agents.length, 0);
+        assert.ok(!calls.some(a => a[0] === 'run' && a.some(v => v.endsWith('-checks'))));
+        const receipt = JSON.parse(await readFile(join(runDir, 'runtime.json')));
+        assert.equal(receipt.sourceRevision, request.sourceRevision);
+        assert.equal(receipt.phases.preflight, 'failed'); assert.equal(receipt.phases.execution, undefined);
+        assert.equal(receipt.failure.code, 'adopter-prerequisite');
+        assert.equal(receipt.cleanup.status, 'clean'); assert.equal(receipt.workspaceCleanup.status, 'clean');
+        assert.match(receipt.failure.message, outcome === 'missing-input' ? /Required verification input.*tests\/check.mjs.*correction reason/ : outcome === 'missing-product-config' ? /Explicit .product\/config.yaml is required/ : /required PDaC v1alpha2.*migration guide/);
+        assert.equal(JSON.parse(await readFile(join(runDir, 'engine-error.json'))).phase, 'preflight');
+        await assert.rejects(readFile(join(runDir, 'envelope.json')));
+        await assert.rejects(readFile(join(root, 'safeoutputs/outputs.jsonl')));
       } else {
         assert.equal(agents.length, 1); assert.ok(!agents[0].join(' ').includes('docker.sock'));
         assert.ok(calls.findIndex(a => a.includes('dotnet')) < calls.indexOf(agents[0]));
-        assert.equal(services.length, outcome === 'success' ? 2 : 1);
+        const succeeds = ['success', 'authorized-new-input', 'current-product'].includes(outcome);
+        assert.equal(services.length, succeeds ? 2 : 1);
         for (const service of services) {
           const name = service[service.indexOf('--name') + 1];
           assert.ok(calls.some(a => a[0] === 'rm' && a.includes('-v') && a.includes(createHash('sha256').update(name).digest('hex'))));
           assert.ok(calls.some(a => a[0] === 'network' && a[1] === 'rm' && a.includes(createHash('sha256').update(name.replace(/-postgres$/, '-network')).digest('hex'))));
         }
-        if (outcome === 'success') {
+        if (succeeds) {
           assert.equal(execution.status, 0, execution.stdout + execution.stderr);
           const check = calls.find(a => a.some(v => v.endsWith('-checks')) && a[0] === 'run');
           assert.ok(!check.join(' ').includes('fixture,dst=')); assert.ok(!check.join(' ').includes('docker.sock'));
@@ -911,9 +939,19 @@ if(mount('/output')) {
           assert.equal(receipt.image, image); assert.equal(receipt.serviceCleanup, true);
           assert.equal(receipt.environment.services[0].image, postgresImage);
           assert.equal(JSON.parse(await readFile(join(runDir, 'runtime.json'), 'utf8')).environment.profile, 'dotnet');
+          const prerequisites = JSON.parse(await readFile(join(runDir, 'runtime.json'), 'utf8')).prerequisites;
+          assert.equal(prerequisites.sourceRevision, request.sourceRevision);
+          assert.equal(prerequisites.product.status, outcome === 'current-product' ? 'passed' : 'unconfigured');
+          if (outcome === 'authorized-new-input') {
+            assert.equal(receipt.verification.status, 'passed');
+            assert.equal(receipt.verification.policyDigest, prerequisites.verification.policyDigest);
+          }
           const log = await readFile(join(runDir, 'evidence/host/check-1.log'), 'utf8');
           assert.ok(!log.includes('Password=')); assert.match(log, /TEST DATABASE/);
-        } else assert.notEqual(execution.status, 0);
+        } else {
+          assert.notEqual(execution.status, 0);
+          if (outcome === 'unfulfilled-new-input') assert.match(execution.stderr, /Required verification input is absent: tests\/check.mjs/);
+        }
         if (outcome === 'ownership-changed') {
           assert.equal(JSON.parse(await readFile(join(runDir, 'runtime.json'))).cleanup.status, 'unknown');
           const foreign = JSON.parse(await readFile(join(bin, '.docker-resource-state.json'))).find(row => row.id === 'f'.repeat(64));
