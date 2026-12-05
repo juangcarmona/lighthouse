@@ -4,6 +4,8 @@ For optional worker command presentation, see [compact output and complete diagn
 
 For original intent, source decisions and affected instruction evidence, see [change continuity](change-continuity.md). New implementation admissions require that assessment; unresolved guidance conflicts need their named owner before completion.
 
+In an instruction review, `sources` lists guidance files in the authenticated candidate repository inventory. Required installed guides, workflow prompts and skills must still be inspected; cite their exact reference and pinned package version or revision in `reason` or a relevant candidate source's `evidence`. A tracked `LIGHTHOUSE.md` can supply the candidate pointer to an ignored installed guide. The [instruction-review example](change-continuity.md) shows that representation; an ignored `node_modules` file or `/harness` path remains outside the candidate source list.
+
 Final reviews use [verified process guard dispositions](process-guards.md) to separate demonstrated guards, unqualified proposals and reasoned no-guard outcomes, retaining their evidence and maintenance owner.
 
 Use GitHub labels to request work. The router authenticates the owner, dispatches one worker and publishes its result. Installed policy can continue delivery automatically; questions, `future`, human reservations and required approvals stop it.
