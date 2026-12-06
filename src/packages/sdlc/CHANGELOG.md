@@ -1,5 +1,13 @@
 # @juangcarmona/lighthouse-sdlc
 
+## 0.31.0
+
+### Minor Changes
+
+- 5939a97: # Capture-time visual evidence
+
+  Bind newly admitted visual implementation evidence to independently declared coverage and isolated host browser captures. Recheck all source, style, script, configuration and asset inputs against the final candidate at publication; preserve historical receipts and explicit acceptance boundaries.
+
 ## 0.30.3
 
 ### Patch Changes
