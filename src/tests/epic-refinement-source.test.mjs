@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { taskDigest } from '../packages/sdlc/src/issue-actions.mjs';
+import { plan as visualPlan } from './fixtures/visual-evidence.mjs';
 
 const main = 'a'.repeat(40), accepted = 'b'.repeat(40), workflow = 'c'.repeat(40);
 const repository = 'owner/repo', owner = 'owner', child = 18;
@@ -20,7 +21,7 @@ async function fixture(stage = 'refine', scenario = 'current') {
   if (product) { triage.sourceRevision = product.head; triage.epicProduct = product; }
   const event = { inputs: { issue: String(child), stage, workflow: 'stage' } };
   const request = { id: 'f'.repeat(64), repository, issue: child, stage, sourceRevision: main, workflowRevision: workflow, routerRunId: '100', routerAttempt: 1, taskDigest: taskDigest(issue, []), ...(product ? { epicProduct: product } : {}), epic: { ...epic, ...(['refine', 'implement'].includes(stage) && scenario !== 'missing-base' ? { baseSha: accepted } : {}) }, event, eventName: 'workflow_dispatch', handoff: false, autoImplement: false };
-  await writeFile(join(dir, 'state.json'), JSON.stringify({ scenario, issue, triage, triageEnvelope, request, calls: [] }));
+  await writeFile(join(dir, 'state.json'), JSON.stringify({ scenario, issue, triage, triageEnvelope, request, visualPlan: visualPlan(), calls: [] }));
   await writeFile(join(dir, 'event.json'), JSON.stringify({ inputs: { 'dispatch-request': '1' } }));
   const modules = new URL('../packages/sdlc/src/', import.meta.url).href;
   await writeFile(join(dir, 'mock.mjs'), `
@@ -42,6 +43,7 @@ globalThis.fetch = async (url, options) => {
   else if (path.startsWith('issues/18/comments?')) value = [{ id: 10, user: s.issue.user, body: '<!-- lighthouse-stage:triage:passed -->' }];
   else if (path === 'issues/18/labels' && options.method === 'POST') { s.issue.labels.push(...JSON.parse(options.body).labels.map(name => ({ name }))); value = s.issue.labels; }
   else if (path === 'actions/runs/200/attempts/1') value = { id: 200 };
+  else if (path.startsWith('contents/.lighthouse/visual-evidence.json?ref=')) value = { type: 'file', encoding: 'base64', content: Buffer.from(JSON.stringify({schemaVersion:1,issues:{18:s.visualPlan}})).toString('base64') };
   else if (path.startsWith('pulls?')) value = [];
   else throw Error('Unexpected ' + options.method + ' ' + path);
   writeFileSync(file, JSON.stringify(s));
@@ -106,6 +108,13 @@ test('production refinement and implementation inputs include the host-verified 
       const run = f.run(); assert.equal(run.status, 0, run.stdout + run.stderr);
       const request = JSON.parse(await readFile(join(f.dir, 'request.json')));
       const context = JSON.parse(await readFile(join(f.dir, 'context.json')));
+      if (stage === 'implement') {
+        assert.equal(request.visualEvidence.schemaVersion, 2);
+        assert.deepEqual(request.visualEvidence.requirements, visualPlan());
+        const calls = JSON.parse(await readFile(join(f.dir, 'state.json'))).calls;
+        assert.ok(calls.some(call => call.path === `contents/.lighthouse/visual-evidence.json?ref=${request.sourceRevision}`));
+        assert.deepEqual(context.contract.visualCapture.requirements, visualPlan());
+      }
       assert.deepEqual(context.epicPrerequisites, request.epicPrerequisites);
       assert.equal(context.epicPrerequisites.status, 'verified');
       assert.equal(context.epicPrerequisites.verifiedBy, 'trusted-host');

@@ -8,7 +8,7 @@ import { promisify } from 'node:util';
 import { createHash } from 'node:crypto';
 import { reviewOutputProtocol, reviewTemplate, reviewEnvelope } from './independent-review.mjs';
 import { retainVisualEvidence } from './visual-evidence.mjs';
-import { renderVisualProposal } from './visual-render.mjs';
+import { renderVisualProposal, captureVisualProduct } from './visual-render.mjs';
 import { createRequire } from 'node:module';
 import { synchronizedSource, synchronizationDigest } from './source-sync.mjs';
 import { sourceFiles, collectChanges, isVerificationOnlyCorrection, materializeCandidate, validateChanges, changesDigest, withinScope } from './implementation.mjs';
@@ -196,7 +196,7 @@ async function main() {
   let name;
   const harness = resolve(dirname(fileURLToPath(import.meta.url)), '..');
   const runtimeReceipt = { ...await harnessIdentity(harness), image: config.image, limits, environment: environmentReceipt(selected), model: modelSelection.model, modelExecution: modelExecutionReceipt(modelSelection, request.modelSelection), engine: 'OpenCode 2.1.0', isolation: 'Docker; no AWF egress filtering', skills: await readdir(join(harness, 'skills')), sourceRevision: request.sourceRevision, seed: request.implementation?.policy.seed ?? null, seedDigest: request.seedDigest ?? null, phases: {} };
-  let phase = 'preflight', evidenceRetained = false, visualCandidateTree = null;
+  let phase = 'preflight', evidenceRetained = false, visualCandidateTree = null, visualFiles = null, visualMetadata = null;
   const phaseStarted = new Map();
   const recordPhase = async status => { runtimeReceipt.phases[phase] = status; if (status === 'running') phaseStarted.set(phase, Date.now()); telemetry.emit('execution.phase', { phase, status, durationMs: phaseStarted.has(phase) ? Date.now() - phaseStarted.get(phase) : null }); await writeFile(join(runDir, 'runtime.json'), JSON.stringify(runtimeReceipt)); };
   const docker = args => runOwnedDocker(config, args, { stdio: 'ignore', timeout: 30000 });
@@ -426,7 +426,10 @@ async function main() {
       if (metadata) {
         candidateFiles.set(metadata.path, { content: metadata.content, mode: metadata.mode });
         runtimeReceipt.planningMetadata = { provider: '@fission-ai/openspec@1.15.0', path: metadata.path, origin: metadata.origin, sha256: createHash('sha256').update(metadata.content).digest('hex') };
+        // Only exact provider-scaffold bytes, never the planning directory, are inert.
+        if (metadata.origin === 'provider-scaffold') visualMetadata = { path: metadata.path, blobs: [createHash('sha1').update(`blob ${metadata.content.length}\0`).update(metadata.content).digest('hex')] };
       }
+      visualFiles = candidateFiles;
       const changes = metadata ? collectChanges(baseline, candidateFiles, request.implementation.policy, request.epicProduct) : modelChanges;
       if (request.sourceSynchronization && changes.length) throw Error('Synchronized verification cannot include model file changes');
       const verification = verificationIntegrity(baseline, candidateFiles, request.implementation.policy, request.issue);
@@ -460,7 +463,7 @@ async function main() {
     }
     if (!reviewOutput && request.worker !== 'independent-review') {
       try {
-        await retainVisualEvidence(request, envelope, join(output, 'evidence'), runDir, { candidateTree: visualCandidateTree, render: item => renderVisualProposal(item, { config, directory: dir, deadline: budget.deadline }) });
+        await retainVisualEvidence(request, envelope, join(output, 'evidence'), runDir, { candidateTree: visualCandidateTree, sourceFiles: baseline, candidateFiles: visualFiles, inertMetadata: visualMetadata, capture: (files, item, server) => captureVisualProduct(files, item, server, { config, directory: dir, deadline: budget.deadline }), render: item => renderVisualProposal(item, { config, directory: dir, deadline: budget.deadline }) });
       } catch (error) {
         const reason = redactLog(`Visual evidence could not be retained: ${error.message}`).slice(0, 500);
         envelope.result.output.visualEvidence = { schemaVersion: 1, status: 'unavailable', reason, items: [] };

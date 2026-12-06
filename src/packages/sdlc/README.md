@@ -224,3 +224,36 @@ The [telemetry contract](telemetry.md) covers collection from first startup, nat
 ## Engineering practice evidence
 
 The [practice evidence contract](practice-evidence.md) defines versioned source observations and common cumulative levels. Measurement integrity, native execution, hosting enforcement and current certification remain separate checks.
+
+## Required visual capture coverage
+
+New implementation admissions use visual request version 2. Before requesting visual work, the maintainer commits `.lighthouse/visual-evidence.json` with `schemaVersion: 1` and either `defaults` or `issues` keyed by issue number. Each selected plan has `server: {command, port}` and `required`, an independent list of one to six before/candidate captures. The port is 1024–65535; the server must listen on `0.0.0.0` in its isolated container. For example, an issue entry can contain:
+
+```json
+{
+  "schemaVersion": 1,
+  "issues": {
+    "18": {
+      "server": {"command": ["node", "server.mjs", "--host", "0.0.0.0", "--port", "4173"], "port": 4173},
+      "required": [{
+        "id": "items-new-wide",
+        "kind": "candidate",
+        "view": "/items",
+        "route": "/items/",
+        "state": "Empty list",
+        "viewport": {"width": 1280, "height": 720},
+        "appearance": "light",
+        "themeSelector": "html",
+        "steps": [],
+        "assertions": [{"selector": "main", "text": "No items yet"}]
+      }]
+    }
+  }
+}
+```
+
+Each required identity includes all fields shown above. `appearance` is `light`, `dark`, `system-light` or `system-dark` and sets the browser's preferred color scheme. The required `themeSelector` identifies the product's Lighthouse-themed root; the trusted driver verifies its actual `data-lh-theme` is `light`, `dark` or `system` as declared. This initial route requires that existing UI appearance contract; a preferred browser color scheme alone is insufficient. Use bounded `click`, `select` or `fill` steps with a CSS `selector` and, for selection/input, `value`; assert the product's actual theme attribute or control state when relevant. Assertions require a visible selector and can additionally match an exact `attribute`/`value` or contained `text`. There are at most twelve steps and twelve assertions per capture. Routes stay on the isolated product origin. Declare a matching `before` item for an existing view; the host captures it from the admitted source, and the candidate declares `baseline: existing`. New views instead give a concrete `baselineReason`. Product-specific state and appearance choices remain product-owned.
+
+The host ignores agent-supplied PNGs for version-2 implementation evidence and captures the actual source/candidate snapshots through separate credential-free server and Chromium containers on an internal network. The browser uses a trusted Node/Chromium driver without importing candidate dependencies. Source, styles, scripts, relevant configuration/assets, modes and planning files contribute to the capture-time identity; the publisher compares it against the assessed Git trees before writing. Only exact host-generated OpenSpec scaffold bytes at this issue's metadata path may be inert. Missing required identities, failed browser/state execution, stale inputs or unavailable protected-branch publication prevent complete visual evidence and retain the existing failure handoff/history.
+
+This initial route supports tracked source runnable with the selected image. Ignored dependencies, generated builds, authentication, auxiliary services, remote fonts/assets and additional interaction actions are outside its capture surface. Their absence cannot be reported as a successful capture. Nonvisual implementations can still explain not-applicability when no required plan is admitted. A visual implementation without independently admitted requirements blocks until the maintainer configures them and requests a fresh execution. Read-only planning still uses isolated proposed examples. Earlier requests and receipts remain readable with their original agent-declared provenance. Source implementation, release, workflow adoption, native qualification, visual judgement and owner acceptance remain separate.

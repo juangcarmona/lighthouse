@@ -11,7 +11,7 @@ export { taskDigest } from './digests.mjs';
 import { taskDigest } from './digests.mjs';
 export { repositoryApiUrl, createIssueApi } from './github-rest.mjs';
 import { createIssueApi } from './github-rest.mjs';
-import { visualStages } from './visual-evidence.mjs';
+import { visualStages, loadVisualRequirements } from './visual-evidence.mjs';
 import { publishVisualEvidence } from './visual-publication.mjs';
 import { createTelemetry, telemetryContext, routingReason } from './telemetry.mjs';
 import { ciRepairAfterChecks, ciRepairKey, validateCiRepairChanges, signalCurrentCiRepair } from './ci-repair.mjs';
@@ -623,7 +623,7 @@ async function main(command) {
     if (epicPrerequisites) snapshot.epicPrerequisites = epicPrerequisites;
     await output('source_revision', revision.sha);
     telemetry.bind(telemetryContext(env, snapshot));
-    if (!productWorker && visualStages.has(stage)) { snapshot.visualEvidence = { schemaVersion: 1 }; snapshot.repositoryId = repository.id; }
+    if (!productWorker && visualStages.has(stage)) { snapshot.visualEvidence = stage === 'implement' ? { schemaVersion: 2, requirements: await loadVisualRequirements(api, revision.sha, issueNumber) } : { schemaVersion: 1 }; snapshot.repositoryId = repository.id; }
     await writeFile(join(dir, 'request.json'), JSON.stringify(snapshot));
     if (seed) await writeFile(join(dir, 'seed.json'), JSON.stringify(seed));
     await writeFile(join(dir, 'issue.json'), JSON.stringify({ ...issue, ownerAnswers: answers.map(c => ({ id: c.id, updatedAt: c.updated_at, body: c.body, url: c.html_url, author: c.user.login })) }));
