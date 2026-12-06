@@ -1,5 +1,13 @@
 # @juangcarmona/lighthouse-ui
 
+## 0.2.2
+
+### Patch Changes
+
+- 044479a: # Optional standalone CSS semantic-token checking
+
+  Add separately opt-in standalone CSS semantic-token verification with adopted authority checks, explicit coverage and exact reviewed product exceptions. Preserve existing visual-profile compliance and gallery appearance.
+
 ## 0.2.1
 
 ### Patch Changes
