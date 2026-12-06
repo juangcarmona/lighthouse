@@ -10,5 +10,5 @@
 - [x] Bind input identities, preserve historical receipt support and refuse stale or incomplete publication.
 - [x] Exercise hostile producer-to-publisher and owned-resource failure cases.
 - [x] Exercise the unchanged gallery with a real browser and a post-capture rendering-input mutation.
-- [ ] Run repository, Markdown, packaged-consumer and visual checks; validate the scoped OpenSpec plan/citations.
+- [x] Run repository, Markdown, packaged-consumer and visual checks; validate the scoped OpenSpec plan/citations.
 - [x] Record adversarial findings, execution evidence and remaining native/adoption limitations in evidence.md.
