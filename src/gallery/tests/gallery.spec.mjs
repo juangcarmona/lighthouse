@@ -154,7 +154,7 @@ test('capture-time gallery evidence rejects a later style mutation (local host-b
     server = spawn(process.execPath, [join(copied, 'src/gallery/serve.mjs'), '--port', String(port)], { stdio: 'ignore' });
     const baseURL = `http://127.0.0.1:${port}`;
     const theme = info.project.name === 'mobile' ? 'dark' : 'light';
-    const required = ['before', 'candidate'].map(kind => ({ id: kind, kind, route: '/gallery/', view: '/gallery/', state: 'review dialog open', appearance: theme, viewport: info.project.use.viewport, steps: [{ action: 'select', selector: '#theme', value: theme }, { action: 'click', selector: '#new-item' }], assertions: [{ selector: 'html', attribute: 'data-lh-theme', value: theme }, { selector: '#item-dialog[open]' }, { selector: '#item-title' }] }));
+    const required = ['before', 'candidate'].map(kind => ({ id: kind, kind, route: '/gallery/', view: '/gallery/', state: 'review dialog open', appearance: theme, themeSelector: 'html', viewport: info.project.use.viewport, steps: [{ action: 'select', selector: '#theme', value: theme }, { action: 'click', selector: '#new-item' }], assertions: [{ selector: 'html', attribute: 'data-lh-theme', value: theme }, { selector: '#item-dialog[open]' }, { selector: '#item-title' }] }));
     f.request.visualEvidence.requirements.required = required;
     f.envelope.result.output.visualEvidence = assessment(f.request.visualEvidence.requirements);
     f.state.before = inputs; f.state.finalFiles = inputs;
@@ -175,10 +175,11 @@ test('capture-time gallery evidence rejects a later style mutation (local host-b
     await expect(publishVisualEvidence(f.api, f.request, f.envelope, f.directory, { candidateTree: candidate })).rejects.toThrow(/stale/);
     expect(f.writes).toHaveLength(writes); expect(f.state.entries).toEqual(historical);
     await expect(captureBrowser({ ...required[1], assertions: [{ selector: '#missing-required-state' }] }, baseURL, { executable: process.env.PUPPETEER_EXECUTABLE_PATH || chromium.executablePath() })).rejects.toThrow(/state/);
+    await expect(captureBrowser({ ...required[1], appearance: theme === 'light' ? 'dark' : 'light' }, baseURL, { executable: process.env.PUPPETEER_EXECUTABLE_PATH || chromium.executablePath() })).rejects.toThrow(/state or appearance/);
     await writeFile(join(copied, 'src/gallery/gallery.js'), Buffer.concat([inputs.get('src/gallery/gallery.js').content, Buffer.from('\nthrow new Error(\"Adversarial browser failure\");\n')]));
     await expect(captureBrowser(required[1], baseURL, { executable: process.env.PUPPETEER_EXECUTABLE_PATH || chromium.executablePath() })).rejects.toThrow(/Browser execution failed/);
     await expect(captureBrowser({ ...required[1], route: '/absent-required-route/' }, baseURL, { executable: process.env.PUPPETEER_EXECUTABLE_PATH || chromium.executablePath(), timeout: 500 })).rejects.toThrow(/route is unavailable/);
-    await info.attach('capture-time-receipt', { body: JSON.stringify({ qualification: 'Maintainer-local real Chromium/gallery; Docker and remote publication boundary simulation, no native worker attestation', captures, receipt, staleMutationRejected: true, missingStateRejected: true, browserFailureRejected: true, missingRouteRejected: true }, null, 2), contentType: 'application/json' });
+    await info.attach('capture-time-receipt', { body: JSON.stringify({ qualification: 'Maintainer-local real Chromium/gallery; Docker and remote publication boundary simulation, no native worker attestation', captures, receipt, staleMutationRejected: true, missingStateRejected: true, browserFailureRejected: true, missingRouteRejected: true, themeMismatchRejected: true }, null, 2), contentType: 'application/json' });
   } finally {
     if (server && server.exitCode === null && server.signalCode === null) { server.kill(); await once(server, 'close'); }
     for (const callback of cleanup) await callback();

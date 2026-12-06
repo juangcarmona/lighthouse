@@ -243,6 +243,7 @@ New implementation admissions use visual request version 2. Before requesting vi
         "state": "Empty list",
         "viewport": {"width": 1280, "height": 720},
         "appearance": "light",
+        "themeSelector": "html",
         "steps": [],
         "assertions": [{"selector": "main", "text": "No items yet"}]
       }]
@@ -251,7 +252,7 @@ New implementation admissions use visual request version 2. Before requesting vi
 }
 ```
 
-Each required identity includes all fields shown above. `appearance` is `light`, `dark`, `system-light` or `system-dark` and sets the browser's preferred color scheme. Use bounded `click`, `select` or `fill` steps with a CSS `selector` and, for selection/input, `value`; assert the product's actual theme attribute or control state when relevant. Assertions require a visible selector and can additionally match an exact `attribute`/`value` or contained `text`. There are at most twelve steps and twelve assertions per capture. Routes stay on the isolated product origin. Declare a matching `before` item for an existing view; the host captures it from the admitted source, and the candidate declares `baseline: existing`. New views instead give a concrete `baselineReason`. Product-specific state and appearance choices remain product-owned.
+Each required identity includes all fields shown above. `appearance` is `light`, `dark`, `system-light` or `system-dark` and sets the browser's preferred color scheme. The required `themeSelector` identifies the product's Lighthouse-themed root; the trusted driver verifies its actual `data-lh-theme` is `light`, `dark` or `system` as declared. This initial route requires that existing UI appearance contract; a preferred browser color scheme alone is insufficient. Use bounded `click`, `select` or `fill` steps with a CSS `selector` and, for selection/input, `value`; assert the product's actual theme attribute or control state when relevant. Assertions require a visible selector and can additionally match an exact `attribute`/`value` or contained `text`. There are at most twelve steps and twelve assertions per capture. Routes stay on the isolated product origin. Declare a matching `before` item for an existing view; the host captures it from the admitted source, and the candidate declares `baseline: existing`. New views instead give a concrete `baselineReason`. Product-specific state and appearance choices remain product-owned.
 
 The host ignores agent-supplied PNGs for version-2 implementation evidence and captures the actual source/candidate snapshots through separate credential-free server and Chromium containers on an internal network. The browser uses a trusted Node/Chromium driver without importing candidate dependencies. Source, styles, scripts, relevant configuration/assets, modes and planning files contribute to the capture-time identity; the publisher compares it against the assessed Git trees before writing. Only exact host-generated OpenSpec scaffold bytes at this issue's metadata path may be inert. Missing required identities, failed browser/state execution, stale inputs or unavailable protected-branch publication prevent complete visual evidence and retain the existing failure handoff/history.
 

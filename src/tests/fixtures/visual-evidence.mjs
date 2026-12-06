@@ -11,7 +11,7 @@ export const blob = bytes => createHash('sha1').update(`blob ${bytes.length}\0`)
 export const source = 'a'.repeat(40), candidate = 'b'.repeat(40);
 export const inputFiles = () => new Map([['src/app.css', { mode: '100644', content: Buffer.from('body { color: blue }') }], ['package.json', { mode: '100644', content: Buffer.from('{"private":true}') }]]);
 export const tree = files => [...files].map(([path, file]) => ({ path, mode: file.mode, type: 'blob', sha: blob(file.content) }));
-export const required = (kind = 'candidate') => ({ id: kind, kind, view: '/items', state: 'empty', route: '/items/', appearance: 'light', viewport: { width: 320, height: 240 }, steps: [], assertions: [{ selector: 'main' }] });
+export const required = (kind = 'candidate') => ({ id: kind, kind, view: '/items', state: 'empty', route: '/items/', appearance: 'light', themeSelector: 'html', viewport: { width: 320, height: 240 }, steps: [], assertions: [{ selector: 'main' }] });
 export const plan = () => ({ server: { command: ['node', 'server.mjs'], port: 4173 }, required: [required('before'), required()] });
 export function png(viewport) {
   // Deliberately minimal PNG envelope: deterministic validator fixture, not a browser capture.

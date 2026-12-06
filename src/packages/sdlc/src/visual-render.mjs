@@ -153,7 +153,7 @@ export async function captureBrowser(item, origin, { executable = '/usr/bin/chro
         }));
       })));
     };
-    if (!await evaluate(`(${apply.toString()})(${JSON.stringify({ steps: item.steps, assertions: item.assertions })})`)) throw Error('Required visual state or appearance was not reached');
+    if (!await evaluate(`(${apply.toString()})(${JSON.stringify({ steps: item.steps, assertions: [...item.assertions, { selector: item.themeSelector, attribute: 'data-lh-theme', value: item.appearance.startsWith('system-') ? 'system' : item.appearance }] })})`)) throw Error('Required visual state or appearance was not reached');
     if (failures.length) throw Error('Browser execution failed: ' + [...new Set(failures)].join(', '));
     const screenshot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false, clip: { x: 0, y: 0, ...item.viewport, scale: 1 } });
     if (failures.length) throw Error('Browser execution failed during capture');
