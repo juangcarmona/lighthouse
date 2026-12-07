@@ -74,7 +74,7 @@ steps:
     uses: actions/checkout@v5
     with:
       repository: juangcarmona/lighthouse
-      ref: 98db254ed623aeebb3a29a3b814266335e08744a
+      ref: 98296632d642fe7587b7d9f61abc1f8090d8ff07
       path: .lighthouse-harness
       persist-credentials: false
   - name: Load the authorized issue context
@@ -150,7 +150,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: juangcarmona/lighthouse
-          ref: 98db254ed623aeebb3a29a3b814266335e08744a
+          ref: 98296632d642fe7587b7d9f61abc1f8090d8ff07
           persist-credentials: false
       - uses: actions/setup-node@v5
         with:
@@ -212,7 +212,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: juangcarmona/lighthouse
-          ref: 98db254ed623aeebb3a29a3b814266335e08744a
+          ref: 98296632d642fe7587b7d9f61abc1f8090d8ff07
           persist-credentials: false
       - uses: actions/setup-node@v5
         with:
