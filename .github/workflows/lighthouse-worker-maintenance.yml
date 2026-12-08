@@ -101,7 +101,7 @@ jobs:
           name: lighthouse-admission-wake-${{ github.run_attempt }}
           path: ${{ runner.temp }}/maintenance-wake.json
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 90
       - name: Observe workflow telemetry
         if: always()
         continue-on-error: true
@@ -157,7 +157,7 @@ jobs:
         with:
           name: lighthouse-observation-${{ matrix.issue }}
           path: ${{ runner.temp }}/lighthouse-maintenance-${{ github.run_id }}-${{ matrix.issue }}/observations.json
-          retention-days: 14
+          retention-days: 90
           if-no-files-found: error
       - name: Observe workflow telemetry
         if: always()
@@ -221,7 +221,7 @@ jobs:
         with:
           name: ${{ steps.request.outputs.artifact }}
           path: ${{ runner.temp }}/lighthouse-maintenance-${{ github.run_id }}-${{ matrix.issue }}/dispatch.json
-          retention-days: 14
+          retention-days: 90
           if-no-files-found: error
       - name: Send the recorded retry once
         if: steps.request.outputs.send == 'true'
@@ -237,7 +237,7 @@ jobs:
           path: |
             ${{ runner.temp }}/lighthouse-maintenance-${{ github.run_id }}-${{ matrix.issue }}/ci-recovery.json
             ${{ runner.temp }}/lighthouse-maintenance-${{ github.run_id }}-${{ matrix.issue }}/completion-recovery.json
-          retention-days: 14
+          retention-days: 90
           if-no-files-found: ignore
       - name: Resume the recovered completion through the router
         env:
@@ -249,7 +249,7 @@ jobs:
         with:
           name: lighthouse-maintenance-${{ matrix.issue }}
           path: ${{ runner.temp }}/lighthouse-maintenance-${{ github.run_id }}-${{ matrix.issue }}/observations.json
-          retention-days: 14
+          retention-days: 90
           if-no-files-found: error
       - name: Observe workflow telemetry
         if: always()
