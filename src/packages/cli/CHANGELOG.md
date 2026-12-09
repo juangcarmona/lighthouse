@@ -1,5 +1,17 @@
 # @juangcarmona/lighthouse
 
+## 0.15.0
+
+### Minor Changes
+
+- Ship the complete reviewed juangcarmona skill catalog with immutable provenance. Preserve commands as lifecycle wrappers and compose repository preparation with Lighthouse's product, architecture and profile boundaries. Add a dry-run-first, ownership-aware upgrade that retires obsolete managed resources, blocks customized or unowned replacements and restores prior files when apply fails.
+
+### Patch Changes
+
+- Updated dependencies [911894c]
+- Updated dependencies
+  - @juangcarmona/lighthouse-sdlc@0.32.0
+
 ## 0.14.1
 
 ### Patch Changes

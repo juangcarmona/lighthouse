@@ -5,9 +5,11 @@ description: Use when an implemented slice is ready for dependency checks, pull 
 
 # Integrate
 
+Use [verify-change](../verify-change/SKILL.md) for current-candidate evidence and [review-pr](../review-pr/SKILL.md) when a technical review is required. Preserve the configured integration and merge authority.
+
 Prepare a completed slice for the project's forge and branch policy.
 
-For human-facing integration reports or agent-facing instructions, read and apply [the audience policy](../audience-guidance/SKILL.md) before returning the result. Record the pinned helper or fallback review used.
+For human-facing integration reports or agent-facing instructions, read and apply [the audience policy](../audience-guidance/SKILL.md) before returning the result. Record the pinned method and source revision used.
 
 ## Steps
 

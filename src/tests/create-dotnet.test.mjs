@@ -29,7 +29,10 @@ test('creator seeds an independent product and refuses an occupied target', asyn
     assert.doesNotMatch(solution, /<Folder/);
     const manifest = JSON.parse(await readFile(resolve(target, 'lighthouse.json'), 'utf8'));
     assert.equal(manifest.product, 'Workshop');
-    assert.deepEqual(manifest.managed, ['LIGHTHOUSE.md', 'scripts/lighthouse-guard.mjs', '.husky/commit-msg', '.husky/pre-push', '.github/workflows/lighthouse.yml', '.lighthouse/sdlc.json', '.agents/skills/lighthouse-init/SKILL.md', '.lighthouse/upgrade.json', '.lighthouse/commands.json']);
+    assert.ok(manifest.managed.includes('.lighthouse/skills.json'));
+    assert.ok(manifest.managed.includes('.agents/skills/write-maintainable-code/SKILL.md'));
+    assert.ok(manifest.managed.includes('.agents/skills/lighthouse-dotnet/SKILL.md'));
+    assert.equal(JSON.parse(await readFile(resolve(target, '.lighthouse/skills.json'), 'utf8')).skills.length, 18);
     assert.deepEqual(manifest.packages.sdlc, { name: '@juangcarmona/lighthouse-sdlc', version: '0.1.0' });
     await access(resolve(target, '.lighthouse/sdlc.json'));
     await access(resolve(target, '.lighthouse/commands.json'));

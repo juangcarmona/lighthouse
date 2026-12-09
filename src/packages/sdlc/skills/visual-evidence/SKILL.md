@@ -5,6 +5,8 @@ description: Assess visual scope during refinement and proposal, and capture act
 
 # Visual evidence
 
+Use [design-interfaces](../design-interfaces/SKILL.md) for the applicable platform and affected task. Preserve every admitted capture identity and the independent capture contract.
+
 Show the adopter's affected product views at the current stage. Read its accepted UI contract and the [audience policy](../audience-guidance/SKILL.md). A screenshot is review material; it does not approve a design or implementation.
 
 ## Assess applicability
