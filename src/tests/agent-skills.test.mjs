@@ -163,3 +163,17 @@ test('packed upgrade script carries the catalog and migrates an isolated adopter
     for (const [path, content] of Object.entries(resources)) assert.equal(await readFile(resolve(root, path), 'utf8'), content, path);
   } finally { await rm(root, { recursive: true, force: true }); }
 });
+
+test('a missing catalog dependency cannot create a partial baseline', async () => {
+  const root = await mkdtemp(resolve(tmpdir(), 'lighthouse-missing-skills-'));
+  try {
+    const copied = resolve(root, 'cli');
+    const consumer = resolve(root, 'consumer');
+    await cp(dirname(dirname(cli)), copied, { recursive: true });
+    await mkdir(consumer);
+    const result = spawnSync(process.execPath, [resolve(copied, 'src/lighthouse.mjs'), 'init', '--name', 'Incomplete'], { cwd: consumer, encoding: 'utf8' });
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /Pinned skill catalog is unavailable/);
+    assert.deepEqual(await readdir(consumer), []);
+  } finally { await rm(root, { recursive: true, force: true }); }
+});

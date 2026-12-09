@@ -1898,6 +1898,7 @@ if (!['init', 'aliases', 'profiles', 'authorities', 'reconcile', 'upgrade', 'cap
   process.exit(2);
 }
 try {
+  if (['init', 'reconcile', 'upgrade', 'verify'].includes(command) && !sdlcSkills) throw new Error('Pinned skill catalog is unavailable. Reinstall the matching Lighthouse SDLC dependency or restore the complete standalone bundle before continuing.');
   if (command === 'init') await initialize(args.slice(1));
   else if (command === 'aliases') await commandAliases(formatFromArgs(commandArgs));
   else if (command === 'authorities' && commandArgs.includes('--adopt-existing')) await adoptExistingAuthorities(args.slice(1));

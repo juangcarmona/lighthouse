@@ -100,9 +100,12 @@ test('the UI artifact contains the complete visual contract', () => {
       'src/product-definition.mjs',
       'src/profiles.mjs',
       'src/semantic-tokens.mjs',
+      'src/skills-upgrade.mjs',
       'src/verify-dotnet.mjs',
       'upgrades/0.3.0.md',
       'upgrades/0.4.0.md',
+      'upgrades/agent-skills.md',
+      'upgrades/agent-skills.mjs',
       'upgrades/pdac-v1alpha2.md'
     ]],
     ['@juangcarmona/lighthouse-ui', ['DESIGN.md', 'README.md', 'components.css', 'index.css', 'package.json', 'skills/ui-design/SKILL.md', 'tokens.css']]
