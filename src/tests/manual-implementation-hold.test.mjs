@@ -38,6 +38,7 @@ test('manual implementation publishes one held handoff and requires explicit con
           if (path === '') return Response.json({ default_branch: 'main' });
           if (path === 'commits/main') return Response.json({ sha: 'a'.repeat(40) });
           if (path === 'actions/runs/123/attempts/1') return Response.json({ head_sha: 'a'.repeat(40), head_branch: 'main' });
+          if (path === 'actions/runs') return Response.json({ total_count: 0, workflow_runs: [] });
           if (path === 'pulls') return Response.json([]);
         }
         throw Error('Unexpected API effect: ' + method + ' ' + path);
