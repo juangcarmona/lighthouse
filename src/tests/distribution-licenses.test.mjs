@@ -18,7 +18,13 @@ test('each distributed package carries the approved license, attribution and met
       assert.equal(metadata.name, artifact.name);
       assert.equal(metadata.license, 'Apache-2.0', artifact.name);
       assert.equal(extract('LICENSE'), license, artifact.name);
-      assert.equal(extract('NOTICE'), notice, artifact.name);
+      const packagedNotice = extract('NOTICE');
+      if (artifact.name === '@juangcarmona/lighthouse-sdlc') {
+        assert.ok(packagedNotice.startsWith(notice), artifact.name);
+        assert.match(packagedNotice, /juangcarmona\/skills resources retain MIT/);
+        const catalog = JSON.parse(extract('skill-catalog.json'));
+        for (const skill of catalog.skills) assert.match(extract(`skills/${skill.name}/LICENSE`), /MIT License/);
+      } else assert.equal(packagedNotice, notice, artifact.name);
       assert.equal(artifact.files.some(({ path }) => /(^|\/)(node_modules|\.agents|\.product)\//.test(path)), false, artifact.name);
     }
   } finally {

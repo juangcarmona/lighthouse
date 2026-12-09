@@ -1,11 +1,24 @@
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { sourceFiles, validateImplementationPolicy } from './implementation.mjs';
+import { sourceFiles, validateImplementationPolicy, withinScope } from './implementation.mjs';
 
 const hash = value => createHash('sha256').update(value).digest('hex');
 const contains = (prefix, path) => prefix.endsWith('/') ? path.startsWith(prefix) : prefix === path;
 const fileDigest = file => file ? hash(file.mode + '\0' + file.content.toString('base64')) : null;
 export const sourceDigest = source => hash(JSON.stringify([...source].sort(([a], [b]) => a.localeCompare(b)).map(([path, file]) => [path, fileDigest(file)])));
+const policyDigest = policy => hash(JSON.stringify({ checks: policy.checks, verification: policy.verification }));
+
+export function verificationPreflight(source, policy, issue) {
+  if (!policy.verification) return { status: 'unconfigured' };
+  validateImplementationPolicy(policy, issue);
+  const { paths, corrections } = policy.verification;
+  for (const path of paths.filter(path => !path.endsWith('/'))) {
+    if (!source.has(path) && !(Object.hasOwn(corrections, path) && withinScope(path, policy))) {
+      throw Error(`Required verification input is absent before model execution: ${path}. Repair the adopter policy or admit its creation with an exact correction reason and write scope before requesting implementation again.`);
+    }
+  }
+  return { status: 'passed', policyDigest: policyDigest(policy) };
+}
 
 // Read effective bytes, not Git status: index flags and a candidate commit cannot hide an edit.
 export async function committedSource(root, revision) {
@@ -37,7 +50,7 @@ export function verificationIntegrity(before, after, policy, issue) {
   const forbidden = changed.filter(path => !Object.hasOwn(corrections, path));
   if (forbidden.length) throw Error(`Verification inputs changed without an admitted correction reason: ${forbidden.join(', ')}`);
   for (const path of paths.filter(path => !path.endsWith('/'))) if (!after.has(path)) throw Error(`Required verification input is absent: ${path}`);
-  return { status: 'passed', policyDigest: hash(JSON.stringify({ checks: policy.checks, verification: policy.verification })),
+  return { status: 'passed', policyDigest: policyDigest(policy),
     baseline: hash(JSON.stringify(inputs.map(path => [path, fileDigest(before.get(path))]))),
     candidate: hash(JSON.stringify(inputs.map(path => [path, fileDigest(after.get(path))]))),
     paths, inputCount: inputs.length, corrections: changed.map(path => ({ path, reason: corrections[path], before: fileDigest(before.get(path)), after: fileDigest(after.get(path)) })) };

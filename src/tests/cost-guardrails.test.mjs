@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { dispatchId, dispatchReceiptBody, recordDispatch, stagePath } from '../packages/sdlc/src/stage-dispatch.mjs';
-import { budgetDefaults, budgetLabel, readBudgetLimits, isFailedAttempt } from '../packages/sdlc/src/dispatch-budget.mjs';
+import { budgetDefaults, budgetLabel, readBudgetLimits, isFailedAttempt, countDailyAgentRuns, budgetResetTime } from '../packages/sdlc/src/dispatch-budget.mjs';
 import { routeIssue } from '../packages/sdlc/src/issue-entry.mjs';
 import { classifyTechnicalFailure } from '../packages/sdlc/src/worker-recovery.mjs';
 import { executionTokenLimit, tokenMeter, executionFailure, executionLimits, defaultTokenLimits } from '../packages/sdlc/src/execution-resources.mjs';
@@ -47,6 +47,13 @@ const commentPosts = f => f.posts.filter(post => post.path === `issues/${issueNu
 test('budget limits default sanely and ignore invalid repository variables', () => {
   assert.deepEqual(readBudgetLimits({}), { perIssueStage: 3, consecutiveFailures: 2, dailyAgentRuns: 20 });
   assert.deepEqual(readBudgetLimits({ LIGHTHOUSE_ISSUE_STAGE_RUNS: '5', LIGHTHOUSE_CONSECUTIVE_FAILURES: '0', LIGHTHOUSE_DAILY_AGENT_RUNS: 'many' }), { perIssueStage: 5, consecutiveFailures: 2, dailyAgentRuns: 20 });
+  for (const invalid of ['9'.repeat(400), '9007199254740993']) assert.deepEqual(readBudgetLimits({ LIGHTHOUSE_ISSUE_STAGE_RUNS: invalid, LIGHTHOUSE_CONSECUTIVE_FAILURES: invalid, LIGHTHOUSE_DAILY_AGENT_RUNS: invalid }), budgetDefaults);
+});
+
+test('incomplete daily and reset inventories refuse admission instead of undercounting', async () => {
+  await assert.rejects(countDailyAgentRuns(async () => ({}), { now, cap: 20, workerPaths: [] }), /unavailable/);
+  await assert.rejects(countDailyAgentRuns(async () => ({ workflow_runs: Array.from({ length: 100 }, () => ({ path: 'unrelated.yml' })) }), { now, cap: 20, workerPaths: [] }), /bounded intake/);
+  await assert.rejects(budgetResetTime(async () => Array.from({ length: 100 }, () => ({})), issueNumber, 'owner'), /bounded intake/);
 });
 
 test('a worker run that ended badly without an outcome counts as a failed attempt', () => {
@@ -97,6 +104,8 @@ test('the owner removing the budget label resets the counted window', async () =
   assert.equal((await record(f)).send, true);
   const botReset = fixture({ prior: [{ hours: 3, status: 'failed', conclusion: 'failure' }, { hours: 1, status: 'failed', conclusion: 'failure' }], events: [{ ...events[0], actor: bot }] });
   assert.equal((await record(botReset)).code, 'budget-exhausted', 'only a human removal resets the budget');
+  const nonOwner = fixture({ prior: [{ hours: 3, status: 'failed' }, { hours: 1, status: 'failed' }], events: [{ ...events[0], actor: { login: 'other-user', type: 'User' } }] });
+  assert.equal((await record(nonOwner)).code, 'budget-exhausted', 'another human cannot reset the owner budget');
 });
 
 test('execution-failed and the budget label pause dispatch without further comments', async () => {
@@ -148,6 +157,9 @@ test('the engine token cap counts uncached usage and reports when usage is unobs
   const meter = tokenMeter(1000);
   assert.deepEqual(meter.receipt(), { limit: 1000, observedTokens: 0, observedSteps: 0, status: 'unobserved' });
   assert.equal(meter.observe({ type: 'text' }), false);
+  assert.equal(meter.observe({ type: 'step_finish', part: { tokens: {} } }), false);
+  assert.equal(meter.observe({ type: 'step_finish', part: { tokens: { input: 1 } } }), false);
+  assert.equal(meter.receipt().status, 'unobserved', 'missing usage is not reported as an enforced cap');
   assert.equal(meter.observe({ type: 'step_finish', part: { tokens: { input: 400, output: 100, reasoning: 50, cache: { read: 90_000 } } } }), false);
   assert.equal(meter.observe({ type: 'step_finish', part: { tokens: { input: 400, output: 100 } } }), true);
   assert.deepEqual(meter.receipt(), { limit: 1000, observedTokens: 1050, observedSteps: 2, status: 'exceeded' });

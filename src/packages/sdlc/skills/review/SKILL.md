@@ -5,9 +5,11 @@ description: Use after integration to record delivery evidence, findings, follow
 
 # Review
 
+Use [improve-process](../improve-process/SKILL.md) for delivery learning and the audience policy for the result. The command wraps this responsibility; PR candidate review is selected separately when needed.
+
 Close the delivery record and make the next improvement visible.
 
-For human-facing reports, retrospectives or agent-facing instructions, read and apply [the audience policy](../audience-guidance/SKILL.md) before returning the result. Record the pinned helper or fallback review used.
+For human-facing reports, retrospectives or agent-facing instructions, read and apply [the audience policy](../audience-guidance/SKILL.md) before returning the result. Record the pinned method and source revision used.
 
 ## Steps
 

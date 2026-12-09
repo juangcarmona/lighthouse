@@ -122,7 +122,7 @@ async function guardDispatch(api, request, comments, history, { limits = readBud
   const budget = { limits, now, workerOf: workerFor };
   let refusal = issueStageBudget(history, worker, budget);
   if (refusal) {
-    const resetAt = await budgetResetTime(api, request.issue);
+    const resetAt = await budgetResetTime(api, request.issue, request.repository.split('/')[0]);
     if (resetAt) refusal = issueStageBudget(history, worker, { ...budget, resetAt });
   }
   if (!refusal) {

@@ -8,7 +8,7 @@ import { promisify } from 'node:util';
 import { createHash } from 'node:crypto';
 import { reviewOutputProtocol, reviewTemplate, reviewEnvelope } from './independent-review.mjs';
 import { retainVisualEvidence } from './visual-evidence.mjs';
-import { renderVisualProposal } from './visual-render.mjs';
+import { renderVisualProposal, captureVisualProduct } from './visual-render.mjs';
 import { createRequire } from 'node:module';
 import { synchronizedSource, synchronizationDigest } from './source-sync.mjs';
 import { sourceFiles, collectChanges, isVerificationOnlyCorrection, materializeCandidate, validateChanges, changesDigest, withinScope } from './implementation.mjs';
@@ -23,7 +23,7 @@ import { commandProgress } from './command-progress.mjs';
 import { codegraphSelection, startCodegraph, stopCodegraph } from './codegraph-runtime.mjs';
 import { createExecutionOwner, recoverExecutionOwners, recoverExecutionWorkspaces, ownedDockerArgs, runOwnedDocker } from './execution-cleanup.mjs';
 import { harnessIdentity } from './harness-identity.mjs';
-import { verificationIntegrity } from './verification-integrity.mjs';
+import { verificationIntegrity, verificationPreflight, sourceDigest } from './verification-integrity.mjs';
 import { implementationPlanMetadata, prepareImplementationPlanMetadata } from './implementation-plan.mjs';
 import { acquireEngineSlot, engineSlotWaitSeconds } from './engine-slot.mjs';
 export { acquireEngineSlot } from './engine-slot.mjs';
@@ -93,10 +93,8 @@ export async function installProductEvidence(input, source, expectedBaseline) {
   }
 }
 
-export async function preparePlanningProductEvidence(source, runDir, { core, install = promisify(execFile), signal } = {}) {
+async function prepareProductProvider(runDir, { core, install = promisify(execFile), signal } = {}) {
   signal?.throwIfAborted();
-  try { await lstat(join(source, '.product/config.yaml')); }
-  catch (error) { if (error.code === 'ENOENT') return null; throw error; }
   if (!core) {
     const prefix = join(runDir, 'product-provider'), home = join(prefix, 'home');
     await mkdir(home, { recursive: true });
@@ -109,13 +107,41 @@ export async function preparePlanningProductEvidence(source, runDir, { core, ins
       });
     } catch (error) {
       if (error.name === 'AbortError') throw error;
-      throw Error('ProductShape planning provider setup failed: ' + redactLog(String(error.stderr || error.message)).slice(0, 3000));
+      throw Error('ProductShape provider setup failed: ' + redactLog(String(error.stderr || error.message)).slice(0, 3000));
     }
     core = await loadProductCore({ entry: createRequire(join(prefix, 'package.json')).resolve('@prodshape/core') });
     await mkdir(join(runDir, 'evidence/host'), { recursive: true });
     await copyFile(join(prefix, 'package-lock.json'), join(runDir, 'evidence/host/product-provider-lock.json'));
   }
   signal?.throwIfAborted();
+  return core;
+}
+
+export async function prepareImplementationPrerequisites(source, baseline, runDir, request, options = {}) {
+  options.signal?.throwIfAborted();
+  const receipt = { sourceRevision: request.sourceRevision, sourceDigest: sourceDigest(baseline), verification: verificationPreflight(baseline, request.implementation.policy, request.issue), product: { status: 'unconfigured' } };
+  // Historical SDLC-only consumers have no declared product adoption.
+  if (!baseline.has('lighthouse.json') && ![...baseline.keys()].some(path => path.startsWith('.product/'))) return receipt;
+  if (!baseline.has('.product/config.yaml')) throw Error('Explicit .product/config.yaml is required before model execution. Initialize a new model through ProductShape, or restore the existing declaration; then validate PDaC v1alpha2 and request implementation again.');
+  const core = await prepareProductProvider(runDir, options);
+  const repository = await core.openRepository(source);
+  options.signal?.throwIfAborted();
+  if (repository.configDiagnostics.length || repository.config.version !== 'v1alpha2') {
+    throw Error(`ProductShape configuration does not satisfy required PDaC v1alpha2 before model execution (observed ${repository.config.version}). Review the installed Lighthouse upgrades/pdac-v1alpha2.md migration guide, migrate through ProductShape and validate before requesting implementation again.`);
+  }
+  const baselineResult = await core.validateBaseline(repository);
+  options.signal?.throwIfAborted();
+  const blocking = baselineResult.diagnostics.filter(item => item.severity === 'error' || repository.config.validation['warnings-as-errors']);
+  if (blocking.length) throw Error(`ProductShape baseline has ${blocking.length} blocking diagnostic(s) before model execution. Run prodshape --serialization-version v1alpha2 validate and repair the accepted model through its owning provider before requesting implementation again.`);
+  receipt.product = { status: 'passed', provider: '@prodshape/core', version: core.version, serializationVersion: repository.config.version };
+  return receipt;
+}
+
+export async function preparePlanningProductEvidence(source, runDir, { core, install, signal } = {}) {
+  signal?.throwIfAborted();
+  try { await lstat(join(source, '.product/config.yaml')); }
+  catch (error) { if (error.code === 'ENOENT') return null; throw error; }
+  core = await prepareProductProvider(runDir, { core, install, signal });
   const baselineDigest = await productModelDigest(source), reports = join(runDir, 'evidence/host/product-context');
   const path = join(runDir, 'context.json'), context = JSON.parse(await readFile(path, 'utf8'));
   const scopeText = context.issue ? productEvidenceScopeText({ issue: context.issue, continuation: context.continuation }) : undefined;
@@ -171,7 +197,7 @@ async function main() {
   let name;
   const harness = resolve(dirname(fileURLToPath(import.meta.url)), '..');
   const runtimeReceipt = { ...await harnessIdentity(harness), image: config.image, limits, environment: environmentReceipt(selected), model: modelSelection.model, modelExecution: modelExecutionReceipt(modelSelection, request.modelSelection), engine: 'OpenCode 2.1.0', isolation: 'Docker; no AWF egress filtering', skills: await readdir(join(harness, 'skills')), sourceRevision: request.sourceRevision, seed: request.implementation?.policy.seed ?? null, seedDigest: request.seedDigest ?? null, phases: {} };
-  let phase = 'preflight', evidenceRetained = false, visualCandidateTree = null;
+  let phase = 'preflight', evidenceRetained = false, visualCandidateTree = null, visualFiles = null, visualMetadata = null;
   const phaseStarted = new Map();
   const recordPhase = async status => { runtimeReceipt.phases[phase] = status; if (status === 'running') phaseStarted.set(phase, Date.now()); telemetry.emit('execution.phase', { phase, status, durationMs: phaseStarted.has(phase) ? Date.now() - phaseStarted.get(phase) : null }); await writeFile(join(runDir, 'runtime.json'), JSON.stringify(runtimeReceipt)); };
   const docker = args => runOwnedDocker(config, args, { stdio: 'ignore', timeout: 30000 });
@@ -207,9 +233,8 @@ async function main() {
     name = `${config.resourceOwner.prefix}-engine`;
     await recordPhase('running');
     runtime = await startEnvironment({ selected, image: config.image, commands: implementing ? [['git'], ['sh'], ...(request.implementation.policy.checks ?? [])] : [], name: `${name}-agent`, uid: config.uid, run: args => runOwnedDocker(config, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 30000 }) });
-    await recordPhase('passed');
     if (cancelled || !checkController()) throw Error('Execution cancelled before agent startup');
-    console.log('Engine slot acquired; starting isolated OpenCode');
+    console.log('Engine slot acquired; preparing isolated source');
     await snapshotSource(env.GITHUB_WORKSPACE, source);
     if (!implementing) await config.resourceOwner.checkpointWorkspace(null, null, undefined);
     if (request.worker === 'product-change') {
@@ -228,6 +253,8 @@ async function main() {
         await rm(source, { recursive: true, force: true }); await mkdir(source);
         await materializeCandidate(baseline, [], source);
       }
+      try { runtimeReceipt.prerequisites = await prepareImplementationPrerequisites(source, baseline, runDir, request, { signal: preparation.signal }); }
+      catch (error) { if (!cancelled && error.name !== 'AbortError') error.code = 'adopter-prerequisite'; throw error; }
       if (request.seedDigest) {
         const seed = validateChanges(JSON.parse(await readFile(join(runDir, 'seed.json'), 'utf8')), request.implementation.policy);
         if (changesDigest(seed) !== request.seedDigest) throw Error('Seed artifact identity mismatch');
@@ -248,6 +275,7 @@ async function main() {
       }
       await prepareImplementationWorkspace(source, config, request.issue, repository);
     }
+    await recordPhase('passed');
     await config.resourceOwner.checkpointWorkspace(baseline, trackedSource, request.implementation?.policy);
     const context = join(dir, 'context.json');
     await copyFile(join(runDir, 'context.json'), context); await chmod(context, 0o644);
@@ -406,7 +434,10 @@ async function main() {
       if (metadata) {
         candidateFiles.set(metadata.path, { content: metadata.content, mode: metadata.mode });
         runtimeReceipt.planningMetadata = { provider: '@fission-ai/openspec@1.15.0', path: metadata.path, origin: metadata.origin, sha256: createHash('sha256').update(metadata.content).digest('hex') };
+        // Only exact provider-scaffold bytes, never the planning directory, are inert.
+        if (metadata.origin === 'provider-scaffold') visualMetadata = { path: metadata.path, blobs: [createHash('sha1').update(`blob ${metadata.content.length}\0`).update(metadata.content).digest('hex')] };
       }
+      visualFiles = candidateFiles;
       const changes = metadata ? collectChanges(baseline, candidateFiles, request.implementation.policy, request.epicProduct) : modelChanges;
       if (request.sourceSynchronization && changes.length) throw Error('Synchronized verification cannot include model file changes');
       const verification = verificationIntegrity(baseline, candidateFiles, request.implementation.policy, request.issue);
@@ -440,7 +471,7 @@ async function main() {
     }
     if (!reviewOutput && request.worker !== 'independent-review') {
       try {
-        await retainVisualEvidence(request, envelope, join(output, 'evidence'), runDir, { candidateTree: visualCandidateTree, render: item => renderVisualProposal(item, { config, directory: dir, deadline: budget.deadline }) });
+        await retainVisualEvidence(request, envelope, join(output, 'evidence'), runDir, { candidateTree: visualCandidateTree, sourceFiles: baseline, candidateFiles: visualFiles, inertMetadata: visualMetadata, capture: (files, item, server) => captureVisualProduct(files, item, server, { config, directory: dir, deadline: budget.deadline }), render: item => renderVisualProposal(item, { config, directory: dir, deadline: budget.deadline }) });
       } catch (error) {
         const reason = redactLog(`Visual evidence could not be retained: ${error.message}`).slice(0, 500);
         envelope.result.output.visualEvidence = { schemaVersion: 1, status: 'unavailable', reason, items: [] };
@@ -467,7 +498,7 @@ async function main() {
     progress?.poll();
     runtimeReceipt.lastCommand = progress?.last ?? null;
     error.phase = phase;
-    runtimeReceipt.failure = { phase, message: redactLog(error.message).slice(0, 3000) };
+    runtimeReceipt.failure = { phase, message: redactLog(error.message).slice(0, 3000), ...(error.code === 'adopter-prerequisite' ? { code: error.code } : {}) };
     console.error(progressText('Failure', runtimeReceipt.failure.message));
     await recordPhase('failed');
     if (implementing && baseline) {

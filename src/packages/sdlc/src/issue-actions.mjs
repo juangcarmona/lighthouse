@@ -11,7 +11,7 @@ export { taskDigest } from './digests.mjs';
 import { taskDigest } from './digests.mjs';
 export { repositoryApiUrl, createIssueApi } from './github-rest.mjs';
 import { createIssueApi } from './github-rest.mjs';
-import { visualStages } from './visual-evidence.mjs';
+import { visualStages, loadVisualRequirements } from './visual-evidence.mjs';
 import { publishVisualEvidence } from './visual-publication.mjs';
 import { createTelemetry, telemetryContext, routingReason } from './telemetry.mjs';
 import { ciRepairAfterChecks, ciRepairKey, ciRepairStopMarker, validateCiRepairChanges, signalCurrentCiRepair } from './ci-repair.mjs';
@@ -448,7 +448,12 @@ async function main(command) {
       if (issue.labels.some(x => ['future', 'needs-info', 'waiting-review'].includes(x.name))) { await output('send', 'false'); await summary('⏸️ Implementation paused by the current issue decision. No worker dispatched.'); return; }
       checkHandoff(prior, result, issue, answers, route.productResume?.head ?? revision, route.predecessor.runId);
     }
-    if (stage === 'implement' && issue.labels.some(x => x.name === 'future')) throw Error('Implementation paused by future label');
+    if (stage === 'implement' && issue.labels.some(x => x.name === 'future')) {
+      await publishRoutingHandoff(api, issueNumber, `${repo}:future:${env.GITHUB_RUN_ID}`, renderHandoff({ status: 'blocked', stage, happened: 'Implementation paused by future label. This attempt dispatched no worker and published no candidate.', action: 'Owner: remove the future label when ready, then request implement again unless an implement label is already pending.', next: 'Removing future resumes only a pending implement label; otherwise a new explicit request is required. This notice does not authorize merge.', details: `[Routing execution](https://github.com/${repo}/actions/runs/${env.GITHUB_RUN_ID})` }));
+      await output('send', 'false');
+      await summary('Implementation paused by future label. No worker dispatched. Follow the issue handoff to resume.');
+      return;
+    }
     const eventRunId = epicTriage || epicRefinement ? String(event.inputs.epic_run) : after ? String(after.completionRecovery?.maintenance ?? after.workflow_run.id) : undefined;
     const feedback = implementationReview ?? proposalReview;
     const worker = route.worker ?? feedbackWorker(feedback);
@@ -625,7 +630,7 @@ async function main(command) {
     if (epicPrerequisites) snapshot.epicPrerequisites = epicPrerequisites;
     await output('source_revision', revision.sha);
     telemetry.bind(telemetryContext(env, snapshot));
-    if (!productWorker && visualStages.has(stage)) { snapshot.visualEvidence = { schemaVersion: 1 }; snapshot.repositoryId = repository.id; }
+    if (!productWorker && visualStages.has(stage)) { snapshot.visualEvidence = stage === 'implement' ? { schemaVersion: 2, requirements: await loadVisualRequirements(api, revision.sha, issueNumber) } : { schemaVersion: 1 }; snapshot.repositoryId = repository.id; }
     await writeFile(join(dir, 'request.json'), JSON.stringify(snapshot));
     if (seed) await writeFile(join(dir, 'seed.json'), JSON.stringify(seed));
     await writeFile(join(dir, 'issue.json'), JSON.stringify({ ...issue, ownerAnswers: answers.map(c => ({ id: c.id, updatedAt: c.updated_at, body: c.body, url: c.html_url, author: c.user.login })) }));

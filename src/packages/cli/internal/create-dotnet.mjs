@@ -1,3 +1,4 @@
+import { projectSkillFiles } from '../../sdlc/src/skills.mjs';
 import { readdir, readFile, writeFile, mkdir, mkdtemp, lstat, rmdir, rename, rm } from 'node:fs/promises';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -52,6 +53,10 @@ try {
     ['src/dotnet/examples/src', 'src'], ['src/dotnet/tests', 'tests/dotnet'],
     ['src/packages/cli/internal/verify-dotnet.mjs', 'scripts/verify-dotnet.mjs'],
     ['src/packages/cli/src/lighthouse.mjs', 'scripts/lighthouse.mjs'],
+    ['src/packages/cli/src/skills-upgrade.mjs', 'scripts/skills-upgrade.mjs'],
+    ['src/packages/sdlc/src/skills.mjs', 'assets/agent-skills/src/skills.mjs'],
+    ['src/packages/sdlc/skill-catalog.json', 'assets/agent-skills/skill-catalog.json'],
+    ['src/packages/sdlc/skills', 'assets/agent-skills/skills'],
     ['src/packages/cli/src/product-definition.mjs', 'scripts/product-definition.mjs'],
     ['src/packages/cli/upgrades/pdac-v1alpha2.md', 'docs/upgrades/pdac-v1alpha2.md'],
     ['src/packages/cli/src/aliases.mjs', 'scripts/aliases.mjs'],
@@ -78,7 +83,7 @@ try {
     product: name, application: { shape: 'backend', stacks: ['dotnet'] }, profiles: ['dotnet-backend'],
     integrations: { productShape: null, arcShape: null },
     packages: { sdlc: { name: '@juangcarmona/lighthouse-sdlc', version: '0.1.0' } },
-    managed: ['LIGHTHOUSE.md', 'scripts/lighthouse-guard.mjs', '.husky/commit-msg', '.husky/pre-push', '.github/workflows/lighthouse.yml', '.lighthouse/sdlc.json', '.agents/skills/lighthouse-init/SKILL.md', '.lighthouse/upgrade.json', '.lighthouse/commands.json'],
+    managed: ['LIGHTHOUSE.md', 'scripts/lighthouse-guard.mjs', '.husky/commit-msg', '.husky/pre-push', '.github/workflows/lighthouse.yml', '.lighthouse/sdlc.json', '.agents/skills/lighthouse-init/SKILL.md', '.lighthouse/upgrade.json', '.lighthouse/commands.json', 'docs/profiles/dotnet/README.md', 'docs/profiles/dotnet/adoption.md', 'docs/profiles/dotnet/architecture.md', 'docs/profiles/dotnet/guardrails.md', 'docs/profiles/dotnet/practices.md', 'docs/profiles/dotnet/testing-and-development.md', 'docs/profiles/dotnet/use-cases.md', '.agents/skills/lighthouse-dotnet/SKILL.md', ...Object.keys(projectSkillFiles())],
     repository: {
       layout: ['src', 'docs', 'infra', 'scripts'],
       publicSite: { enabled: true },
@@ -93,7 +98,7 @@ try {
     scripts: { verify: 'node scripts/lighthouse.mjs verify && node scripts/verify-dotnet.mjs' },
     devDependencies: Object.fromEntries(['@prodshape/cli', '@prodshape/core', '@arcshape/cli'].map(name => [name, cliPackage.dependencies[name]]))
   }, null, 2) + '\n');
-  await writeFile(resolve(stage, 'README.md'), `# ${name}\n\nBackend seeded from Lighthouse 0.1.0. The Lighthouse-derived starter remains under Apache-2.0; preserve Lighthouse.LICENSE and Lighthouse.NOTICE. Your own application additions keep their own licensing decision.\n\nRun npm install --ignore-scripts. Review node scripts/lighthouse.mjs authorities --dry-run, then run node scripts/lighthouse.mjs authorities --apply to initialize PDaC v1alpha2 and architecture. Read docs/upgrades/pdac-v1alpha2.md before handling existing product content. Run dotnet restore ${name}.slnx, then npm run verify. Commit npm and NuGet lockfiles.\n\nStart \`dotnet run --project src/root/${name}.Api\` or the optional \`src/root/${name}.AppHost\`. Configure Authentication__Authority and Authentication__Audience using a trusted OIDC provider for manual API access. Test identities exist only in tests.\n\nThe sample catalog uses disposable in-memory storage. Add real persistence, data isolation, telemetry and deployment policy according to product requirements. Keep each command/query's endpoint, DTOs, validation and internal sealed handler together.\n\nManage integration versions in lighthouse.json. LIGHTHOUSE.md is the only generated projection. Review Lighthouse source upgrades manually; the creator does not synchronize product files.\n`);
+  await writeFile(resolve(stage, 'README.md'), `# ${name}\n\nBackend seeded from Lighthouse 0.1.0. The Lighthouse-derived starter remains under Apache-2.0; preserve Lighthouse.LICENSE and Lighthouse.NOTICE. Bundled agent methods retain their per-directory MIT licenses. Your own application additions keep their own licensing decision.\n\nRun npm install --ignore-scripts. Review node scripts/lighthouse.mjs authorities --dry-run, then run node scripts/lighthouse.mjs authorities --apply to initialize PDaC v1alpha2 and architecture. Read docs/upgrades/pdac-v1alpha2.md before handling existing product content. Run dotnet restore ${name}.slnx, then npm run verify. Commit npm and NuGet lockfiles.\n\nStart \`dotnet run --project src/root/${name}.Api\` or the optional \`src/root/${name}.AppHost\`. Configure Authentication__Authority and Authentication__Audience using a trusted OIDC provider for manual API access. Test identities exist only in tests.\n\nThe sample catalog uses disposable in-memory storage. Add real persistence, data isolation, telemetry and deployment policy according to product requirements. Keep each command/query's endpoint, DTOs, validation and internal sealed handler together.\n\nManage integration versions in lighthouse.json. LIGHTHOUSE.md is the only generated projection. Review Lighthouse source upgrades manually; the creator does not synchronize product files.\n`);
   await writeFile(resolve(stage, 'AGENTS.md'), `# ${name} engineering guidance\n\nUse the Lighthouse .NET profile from the pinned baseline revision. Keep Minimal API commands/queries as complete single-file slices. Handlers remain internal sealed and independent of HTTP. Modules use sibling Contracts assemblies. Run npm run verify.\n\nMaintain application and tooling source in this product. Preserve Lighthouse.LICENSE and Lighthouse.NOTICE for the Lighthouse-derived starter. Do not hand-edit LIGHTHOUSE.md. Record narrow, expiring exceptions for suppressed diagnostics; CI status is required only when the repository's hosting rules say so.\n`);
   await mkdir(resolve(stage, '.github/workflows'), { recursive: true });
   await writeFile(resolve(stage, '.github/workflows/ci.yml'), `name: Backend verification\non: [push, pull_request]\npermissions:\n  contents: read\njobs:\n  dotnet:\n    runs-on: ubuntu-latest\n    timeout-minutes: 15\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-node@v4\n        with:\n          node-version: '22'\n      - uses: actions/setup-dotnet@v4\n        with:\n          global-json-file: global.json\n      - run: npm ci --ignore-scripts\n      - run: npm run verify\n`);

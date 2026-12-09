@@ -268,8 +268,9 @@ test('an installed tarball accepts authenticated matching inputs, rejects a spoo
   const root = fileURLToPath(new URL('../../', import.meta.url)), temp = await mkdtemp(join(tmpdir(), 'lighthouse-command-consumer-'));
   try {
     const [{ filename }] = JSON.parse(execFileSync('npm', ['pack', '--workspace', '@juangcarmona/lighthouse-sdlc', '--pack-destination', temp, '--json'], { cwd: root, encoding: 'utf8' }));
+    const [{ filename: uiFilename }] = JSON.parse(execFileSync('npm', ['pack', '--workspace', '@juangcarmona/lighthouse-ui', '--pack-destination', temp, '--json'], { cwd: root, encoding: 'utf8' }));
     await writeFile(join(temp, 'package.json'), JSON.stringify({ private: true, type: 'module' }));
-    execFileSync('npm', ['install', '--ignore-scripts', '--no-audit', '--no-fund', join(temp, filename)], { cwd: temp, stdio: 'pipe' });
+    execFileSync('npm', ['install', '--ignore-scripts', '--no-audit', '--no-fund', join(temp, filename), join(temp, uiFilename)], { cwd: temp, stdio: 'pipe' });
     const f = await fixture(), paths = [
       'pulls/23', 'issues/18/comments?per_page=100&page=1', 'actions/runs/700', 'actions/runs/700/attempts/1',
       `contents/.github/workflows/lighthouse-sdlc-implement.lock.yml?ref=${revision}`,

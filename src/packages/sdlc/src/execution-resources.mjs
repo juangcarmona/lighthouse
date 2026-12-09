@@ -42,7 +42,7 @@ export function tokenMeter(limit) {
     limit,
     observe(event) {
       const tokens = event?.type === 'step_finish' ? event.part?.tokens : null;
-      if (!tokens) return false;
+      if (!tokens || !['input', 'output'].every(key => Number.isSafeInteger(tokens[key]) && tokens[key] >= 0)) return false;
       steps++;
       for (const key of ['input', 'output', 'reasoning']) if (Number.isSafeInteger(tokens[key]) && tokens[key] > 0) total += tokens[key];
       return total > limit;

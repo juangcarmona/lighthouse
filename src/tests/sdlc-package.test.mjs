@@ -60,6 +60,10 @@ test('the SDLC artifact contains its contract and lifecycle assets', async () =>
     'meta-commands/hotfix.md',
     'meta-commands/decompose.md',
     'meta-commands/stacked.md',
+    'skill-catalog.json',
+    'src/skills.mjs',
+    ...JSON.parse(await readFile('src/packages/sdlc/skill-catalog.json', 'utf8')).files.map(file => file.path),
+    'skills/repository-preparation/SKILL.md',
     'contract.json',
     'command-aliases.json',
     'routes.json',
@@ -154,7 +158,8 @@ test('the capability catalog is versioned, validates independently and projects 
   assert.equal(declaration.capabilities[0].provider, 'github');
   assert.equal(declaration.capabilities[0].adapter, 'github-labels');
   assert.equal(declaration.capabilities[0].configuration.labels.find((label) => label.name === 'size-m').color, '80C2FF');
-  assert.equal(catalog.capabilities[0].version, '4');
+  assert.equal(catalog.capabilities[0].version, '5');
+  assert.equal(declaration.capabilities[0].configuration.labels.find((label) => label.name === 'lighthouse:budget-exceeded').role, 'overlay');
   assert.equal(declaration.capabilities[0].configuration.labels.find((label) => label.name === 'execution-failed').role, 'state');
   assert.deepEqual(declaration.capabilities[0].configuration.transitions, []);
 });

@@ -282,7 +282,7 @@ jobs:
         with:
           name: ${{ steps.request.outputs.artifact }}
           path: ${{ runner.temp }}/lighthouse-${{ github.run_id }}-${{ github.run_attempt }}/dispatch.json
-          retention-days: 14
+          retention-days: 90
           if-no-files-found: error
       - name: Dispatch the independent stage
         if: steps.request.outputs.send == 'true'

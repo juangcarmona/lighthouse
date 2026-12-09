@@ -153,7 +153,7 @@ Every worker dispatch from the router, issue control and maintenance recovery pa
 | Agent worker runs per repository in 24 hours | 20 | `LIGHTHOUSE_DAILY_AGENT_RUNS` |
 | Tokens per engine run (uncached input, output and reasoning) | 5,000,000 implementing, 1,000,000 otherwise | `resources.implementationTokens` and `resources.planningTokens` in the operator runner config |
 
-Repository variables must be positive integers; missing or invalid values use the defaults. An exhausted issue budget adds the `lighthouse:budget-exceeded` label and posts one explanation per worker. Removing that label resets the issue's counted window. The daily cap posts one explanation per day and does not label the issue; it lifts as the 24-hour window rolls over.
+Repository variables must be positive safe integers; missing or invalid values use the defaults. An exhausted issue budget adds the `lighthouse:budget-exceeded` label and posts one explanation per worker. The label is included in version 5 of the label capability; review and reconcile that declaration when upgrading. Only the repository owner removing that label resets the issue's counted window. Unavailable or truncated run and reset histories refuse admission instead of assuming unused budget. The daily cap posts one explanation per day and does not label the issue; it lifts as the 24-hour window rolls over.
 
 `execution-failed` and `lighthouse:budget-exceeded` pause the issue. The router, maintenance recovery and scheduled CI-repair wake-ups ignore a paused issue, and worker reservation no longer clears `execution-failed`. The owner resumes work by removing the label after inspecting the failure. Scheduled CI-repair wake-ups also stop once repair for the current PR head was requested or stopped.
 

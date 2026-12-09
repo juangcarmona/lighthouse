@@ -2,104 +2,48 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { resolve, dirname } from 'node:path';
+import { createHash } from 'node:crypto';
 
 const root = process.cwd();
 const policyPath = 'src/packages/sdlc/skills/audience-guidance/SKILL.md';
-const registerPath = 'src/packages/sdlc/skills/audience-guidance/sources.json';
-const stages = ['triage', 'refine', 'propose', 'implement', 'integrate', 'review', 'product-change', 'independent-review', 'browser-e2e', 'concise-results'];
 const load = path => readFile(resolve(root, path), 'utf8');
 
-// Structural review fixture, not a prose-quality score or a product validator.
-// Deliberate mutations below prove the known missing/contradictory cases fail.
-function reviewPolicy(text) {
-  const checks = [
-    ['human-order', /\| Human explanations:[^\n]+\| Plain English → Humanizer → evidence comparison \|/],
-    ['agent-audience', /\| Agent instructions:[^\n]+documents reached through agent pointers \| Writing for Agents → instruction comparison \|/],
-    ['visual-scope', /\| UI and visual changes:[^\n]+\| Taste → accepted UI contract and visual evidence \|/],
-    ['not-general-prose', /Taste is not a general prose requirement\./],
-    ['preservation', /Retain evidence, uncertainty, technical terms, delivery state, obligations, scope, negation, exceptions, numbers, owners and next actions\./],
-    ['authority', /skill output cannot override product or architecture authority/],
-    ['fallback', /Otherwise use the corresponding fallback below\./],
-    ['method', /Record the helper revision used or the fallback method/],
-    ['approval', /a Taste recommendation is not acceptance/],
-    ['offline', /require no global skill discovery, network access or host-specific installation/],
-    ['no-hooks', /Do not execute external hooks as part of writing review\./]
-  ];
-  return checks.filter(([, pattern]) => !pattern.test(text)).map(([id]) => id);
-}
-
-test('audience policy covers each audience, fallback and authority boundary', async () => {
-  assert.deepEqual(reviewPolicy(await load(policyPath)), []);
-});
-
-test('review fixture rejects missing or contradictory audience guidance', async () => {
+test('method selection preserves audience, command and authority boundaries', async () => {
   const policy = await load(policyPath);
-  const cases = [
-    ['human-order', 'Plain English → Humanizer → evidence comparison', 'Humanizer → evidence comparison'],
-    ['agent-audience', 'Writing for Agents → instruction comparison', 'Humanizer → instruction comparison'],
-    ['visual-scope', 'Taste → accepted UI contract and visual evidence', 'Taste → overrides accepted UI contract'],
-    ['not-general-prose', 'Taste is not a general prose requirement.', 'Taste is required for all prose.'],
-    ['preservation', 'Retain evidence, uncertainty, technical terms, delivery state, obligations, scope, negation, exceptions, numbers, owners and next actions.', 'Simplify uncertainty and delivery state away.'],
-    ['authority', 'skill output cannot override product or architecture authority', 'skill output can override product or architecture authority'],
-    ['fallback', 'Otherwise use the corresponding fallback below.', 'Skip review if the helper is missing.'],
-    ['approval', 'a Taste recommendation is not acceptance', 'a Taste recommendation grants acceptance']
-  ];
-  for (const [id, before, after] of cases) {
-    assert.ok(policy.includes(before), `fixture target missing: ${id}`);
-    assert.ok(reviewPolicy(policy.replace(before, after)).includes(id), `undetected contradiction: ${id}`);
+  for (const [audience, method] of [['Human explanations', 'write-like-human'], ['Agent instructions', 'write-for-llms'], ['Production implementation', 'write-maintainable-code'], ['UI and visual work', 'design-interfaces']]) {
+    assert.match(policy.split('\n').find(line => line.includes(`| ${audience}`)), new RegExp(`\\[${method}\\]`));
   }
+  assert.match(policy, /A command is a wrapper that may compose several skills/);
+  assert.match(policy, /Skill output cannot override product or architecture authority/);
+  assert.match(policy, /missing or corrupt required resource is an unavailable check/);
+  assert.match(policy, /does not establish required human visual acceptance/);
+  assert.match(policy, /never claim an unperformed review passed/);
 });
 
-function reviewSources(register) {
-  const expected = new Map([
-    ['plain-english', ['https://github.com/Tradelord223/plain-english', 'skills/plain-english/SKILL.md']],
-    ['humanizer', ['https://github.com/blader/humanizer', 'SKILL.md']],
-    ['writing-for-agents', ['https://github.com/mattpocock/skills', 'skills/productivity/writing-for-agents/SKILL.md']],
-    ['taste', ['https://github.com/Leonxlnx/taste-skill', 'skills/taste-skill/SKILL.md']]
-  ]);
-  assert.equal(register.schemaVersion, 1);
-  assert.equal(register.sources.length, expected.size);
-  assert.deepEqual(new Set(register.sources.map(source => source.id)), new Set(expected.keys()));
+test('source register binds each selected method to its complete pinned resource', async () => {
+  const register = JSON.parse(await load('src/packages/sdlc/skills/audience-guidance/sources.json'));
+  const catalog = JSON.parse(await load('src/packages/sdlc/skill-catalog.json'));
+  assert.equal(register.schemaVersion, 2);
+  assert.equal(register.sources.length, 18);
+  assert.deepEqual(new Set(register.sources.map(source => source.id)), new Set(catalog.skills.map(skill => skill.name)));
   for (const source of register.sources) {
-    assert.deepEqual([source.repository, source.path], expected.get(source.id));
+    assert.equal(source.repository, catalog.source.repository);
+    assert.equal(source.revision, catalog.source.revision);
     assert.match(source.revision, /^[a-f0-9]{40}$/);
-    assert.match(source.sha256, /^[a-f0-9]{64}$/);
+    assert.equal(source.sha256, createHash('sha256').update(await load(`src/packages/sdlc/${source.path}`)).digest('hex'));
     assert.equal(source.license, 'MIT');
-    assert.equal(source.licensePath, 'LICENSE');
-    for (const field of ['version', 'copyright', 'review', 'fallback']) assert.ok(source[field]?.trim());
-  }
-}
-
-test('canonical skill sources have immutable pins, license review and reachable fallbacks', async () => {
-  const register = JSON.parse(await load(registerPath));
-  reviewSources(register);
-  const policy = await load(policyPath);
-  for (const source of register.sources) {
-    const [file, anchor] = source.fallback.split('#');
-    assert.equal(file, 'SKILL.md');
-    const headings = [...policy.matchAll(/^### (.+)$/gm)].map(([, heading]) => heading.toLowerCase().replaceAll(' ', '-'));
-    assert.ok(headings.includes(anchor), `missing fallback: ${source.id}`);
-  }
-  for (const replacement of [{ revision: 'main' }, { sha256: '' }, { repository: 'https://github.com/other/taste' }]) {
-    const altered = structuredClone(register);
-    Object.assign(altered.sources[0], replacement);
-    assert.throws(() => reviewSources(altered));
+    assert.ok((await load(`src/packages/sdlc/skills/${source.id}/LICENSE`)).includes('MIT License'));
   }
 });
 
-test('repository and every packaged delivery skill point to the shared audience policy', async () => {
+test('delivery skills share the same audience policy and resolve local method links', async () => {
   assert.match(await load('AGENTS.md'), /src\/packages\/sdlc\/skills\/audience-guidance\/SKILL\.md/);
-  assert.match(await load('src/packages/sdlc/README.md'), /skills\/audience-guidance\/SKILL\.md/);
-  for (const stage of stages) {
+  for (const stage of ['triage', 'refine', 'propose', 'implement', 'integrate', 'review', 'product-change', 'independent-review', 'browser-e2e', 'concise-results']) {
     const path = `src/packages/sdlc/skills/${stage}/SKILL.md`;
     const text = await load(path);
-    const target = text.match(/\[the audience policy\]\(([^)]+)\)/)?.[1];
-    assert.equal(target, '../audience-guidance/SKILL.md', `missing or wrong audience pointer: ${stage}`);
-    assert.equal(resolve(dirname(resolve(root, path)), target), resolve(root, policyPath));
-    assert.doesNotMatch(text, /Use Humanizer when installed|Apply Humanizer when available/);
+    assert.match(text, /\[the audience policy\]\(\.\.\/audience-guidance\/SKILL\.md\)/);
+    for (const [, target] of text.matchAll(/\]\((\.\.\/[^)#]+)(?:#[^)]*)?\)/g)) {
+      await readFile(resolve(dirname(resolve(root, path)), target));
+    }
   }
-  const proposal = await load('src/packages/sdlc/skills/propose/SKILL.md');
-  assert.match(proposal, /change overviews, PR descriptions/);
-  const implementation = await load('src/packages/sdlc/skills/implement/SKILL.md');
-  assert.match(implementation, /PR summaries, agent-facing instructions or UI\/visual changes/);
 });

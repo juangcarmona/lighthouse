@@ -16,4 +16,6 @@ The three Lighthouse npm packages do not bundle dependency code in their tarball
 
 The .NET starter includes Lighthouse sources and NuGet dependency declarations and lockfiles, not restored dependency binaries. NuGet packages retain their own terms. GitHub Actions and worker images likewise reference external tools and services; their licenses and service terms remain separate.
 
-No additional embedded third-party copyright or license notices were found in the reviewed Lighthouse package sources. This inventory records the tracked notices and distribution boundaries for #215; it makes no claim to relicense external dependencies, provider-owned files or consumer code.
+This inventory records the tracked notices and distribution boundaries; it makes no claim to relicense external dependencies, provider-owned files or consumer code.
+
+The complete skills listed in `src/packages/sdlc/skill-catalog.json` are distributed from `juangcarmona/skills` under MIT. Each vendored skill retains its own `LICENSE`; the catalog records the immutable source revision and every resource hash. These resources ship in the SDLC npm tarball and adopter projections.

@@ -107,3 +107,15 @@ test('a product prerequisite retains its enclosing stage without completing that
     assert.deepEqual(validateStageEnvelope(envelope, productRequest), []);
   }
 });
+
+test('required visual coverage cannot pass as not-applicable and unavailable capture remains an actionable blocked result', async () => {
+  const { plan } = await import('./fixtures/visual-evidence.mjs');
+  const visualRequest = { ...request, stage: 'implement', visualEvidence: { schemaVersion: 2, requirements: plan() } };
+  const assessment = { schemaVersion: 1, status: 'not-applicable', reason: 'Missing required capture.', items: [] };
+  const envelope = { schemaVersion: 1, result: { ...result, stage: 'implement', gate: 'done', output: { visualEvidence: assessment } }, effect: { type: 'issue-comment', body: 'Maintainer must configure or repair the required browser route.' } };
+  assert.match(validateStageEnvelope(envelope, visualRequest).join(), /not-applicable/);
+  envelope.result.output.visualEvidence.status = 'unavailable';
+  assert.match(validateStageEnvelope(envelope, visualRequest).join(), /blocks completion/);
+  envelope.result.status = 'blocked'; envelope.result.missingEvidence = ['Required capture unavailable']; envelope.result.nextAction = 'Workflow maintainer: repair the declared capture server and request correction.';
+  assert.deepEqual(validateStageEnvelope(envelope, visualRequest), []);
+});

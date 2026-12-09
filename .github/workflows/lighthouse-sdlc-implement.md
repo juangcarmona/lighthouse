@@ -74,7 +74,7 @@ steps:
     uses: actions/checkout@v5
     with:
       repository: juangcarmona/lighthouse
-      ref: 98db254ed623aeebb3a29a3b814266335e08744a
+      ref: 98296632d642fe7587b7d9f61abc1f8090d8ff07
       path: .lighthouse-harness
       persist-credentials: false
   - name: Load the authorized issue context
@@ -98,7 +98,7 @@ post-steps:
         ${{ runner.temp }}/lighthouse-${{ github.run_id }}-${{ github.run_attempt }}/changes.json
         ${{ runner.temp }}/lighthouse-${{ github.run_id }}-${{ github.run_attempt }}/checks.json
       if-no-files-found: error
-      retention-days: 14
+      retention-days: 90
   - name: Preserve implementation evidence
     if: always()
     uses: actions/upload-artifact@v7
@@ -106,7 +106,7 @@ post-steps:
       name: implementation-evidence-${{ inputs.issue }}-${{ github.run_attempt }}
       path: ${{ runner.temp }}/lighthouse-${{ github.run_id }}-${{ github.run_attempt }}/evidence/
       if-no-files-found: ignore
-      retention-days: 30
+      retention-days: 90
   - name: Preserve visual captures separately from bounded JSON results
     if: always()
     uses: actions/upload-artifact@v7
@@ -150,7 +150,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: juangcarmona/lighthouse
-          ref: 98db254ed623aeebb3a29a3b814266335e08744a
+          ref: 98296632d642fe7587b7d9f61abc1f8090d8ff07
           persist-credentials: false
       - uses: actions/setup-node@v5
         with:
@@ -167,7 +167,7 @@ jobs:
           name: lighthouse-implement-input-${{ inputs.issue }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/lighthouse-${{ github.run_id }}-${{ github.run_attempt }}/
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 90
       - name: Release reservation if preparation failed
         if: failure()
         env:
@@ -212,7 +212,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: juangcarmona/lighthouse
-          ref: 98db254ed623aeebb3a29a3b814266335e08744a
+          ref: 98296632d642fe7587b7d9f61abc1f8090d8ff07
           persist-credentials: false
       - uses: actions/setup-node@v5
         with:
@@ -268,7 +268,7 @@ jobs:
             ${{ runner.temp }}/lighthouse-${{ github.run_id }}-${{ github.run_attempt }}/ci-requests.json
             ${{ runner.temp }}/lighthouse-${{ github.run_id }}-${{ github.run_attempt }}/ci-failure.json
           if-no-files-found: ignore
-          retention-days: 14
+          retention-days: 90
       - name: Release the issue reservation
         if: always()
         env:

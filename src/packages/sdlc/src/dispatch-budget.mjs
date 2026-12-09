@@ -20,7 +20,7 @@ const budgetMarker = /<!-- lighthouse-budget:([a-z0-9:-]+) -->/;
 const isBot = comment => comment.user?.login === 'github-actions[bot]' && comment.user.type === 'Bot';
 
 function positiveInteger(value, fallback) {
-  return /^[1-9][0-9]*$/.test(String(value ?? '')) ? Number(value) : fallback;
+  return /^[1-9][0-9]*$/.test(String(value ?? '')) && Number.isSafeInteger(Number(value)) ? Number(value) : fallback;
 }
 
 // Repository variables reach the workflow as environment values. Invalid or
@@ -67,18 +67,18 @@ export function issueStageBudget(history, worker, { limits, now, resetAt = 0, wo
 }
 
 // The owner resets an issue budget by removing the budget label. Only attempts
-// requested after the latest human removal count again.
-export async function budgetResetTime(api, issue) {
+// requested after the latest owner removal count again.
+export async function budgetResetTime(api, issue, owner) {
   let latest = 0;
   for (let page = 1; page <= 5; page++) {
     const events = await api(`issues/${issue}/events?per_page=100&page=${page}`);
     for (const event of events) {
-      if (event.event !== 'unlabeled' || event.label?.name !== budgetLabel || event.actor?.type === 'Bot') continue;
+      if (event.event !== 'unlabeled' || event.label?.name !== budgetLabel || event.actor?.type === 'Bot' || event.actor?.login !== owner) continue;
       latest = Math.max(latest, Date.parse(event.created_at ?? '') || 0);
     }
-    if (events.length < 100) break;
+    if (events.length < 100) return latest;
   }
-  return latest;
+  throw Error('Issue budget reset history exceeds bounded intake');
 }
 
 // Counts agent worker runs dispatched in the repository during the last 24h.
@@ -88,11 +88,12 @@ export async function countDailyAgentRuns(api, { now, cap, workerPaths }) {
   let count = 0;
   for (let page = 1; page <= 10; page++) {
     const result = await api(`actions/runs?event=workflow_dispatch&created=%3E%3D${encodeURIComponent(since)}&per_page=100&page=${page}`);
-    const runs = result?.workflow_runs ?? [];
+    const runs = result?.workflow_runs;
+    if (!Array.isArray(runs)) throw Error('Daily agent-run inventory is unavailable');
     count += runs.filter(run => workerPaths.includes(run.path)).length;
     if (count >= cap || runs.length < 100) return count;
   }
-  return count;
+  throw Error('Daily agent-run inventory exceeds bounded intake');
 }
 
 export function dailyBudget(count, limits) {

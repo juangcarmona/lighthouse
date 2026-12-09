@@ -92,7 +92,7 @@ jobs:
           name: lighthouse-product-apply-input-${{ inputs.issue }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/lighthouse-${{ github.run_id }}-${{ github.run_attempt }}/product-apply.json
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 90
       - name: Check out the approved private source without persisted credentials
         if: steps.prepare.outputs.eligible == 'true'
         uses: actions/checkout@v5
@@ -116,7 +116,7 @@ jobs:
           name: lighthouse-product-apply-source-${{ inputs.issue }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/lighthouse-product-source.tar.gz
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 90
       - name: Observe workflow telemetry
         if: always()
         continue-on-error: true
@@ -179,14 +179,14 @@ jobs:
             ${{ runner.temp }}/lighthouse-${{ github.run_id }}-${{ github.run_attempt }}/apply-result.json
             ${{ runner.temp }}/lighthouse-${{ github.run_id }}-${{ github.run_attempt }}/affected-citations.json
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 90
       - name: Preserve the bounded apply proof
         uses: actions/upload-artifact@v7
         with:
           name: lighthouse-product-apply-proof-${{ inputs.issue }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/lighthouse-${{ github.run_id }}-${{ github.run_attempt }}/apply-proof.json
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 90
       - name: Observe workflow telemetry
         if: always()
         continue-on-error: true
