@@ -1,5 +1,17 @@
 # @juangcarmona/lighthouse
 
+## 0.15.1
+
+### Patch Changes
+
+- eae70fd: # Reject agent harness signatures
+
+  The managed commit hook and `lighthouse.yml` workflow now reject agent harness signatures in commit messages and pull request descriptions. Run `lighthouse upgrade` to receive the updated guard and workflow.
+
+- Updated dependencies [7279aea]
+- Updated dependencies [52c2c11]
+  - @juangcarmona/lighthouse-sdlc@0.33.0
+
 ## 0.15.0
 
 ### Minor Changes

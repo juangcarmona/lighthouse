@@ -1,5 +1,19 @@
 # @juangcarmona/lighthouse-sdlc
 
+## 0.33.0
+
+### Minor Changes
+
+- 7279aea: # Bound agent cost per issue, repository and run
+
+  Refuse worker dispatch once an issue and worker reach three attempts in 24 hours or two consecutive failures, or once the repository reaches 20 agent runs in 24 hours. `execution-failed` and the new `lighthouse:budget-exceeded` label pause an issue until the owner removes them. Scheduled CI-repair wake-ups stop after repair is requested or stopped, the router polls every 30 minutes, engine runs stop at a configurable token cap, and `lighthouse-sdlc kill-switch` turns automation off across repositories.
+
+### Patch Changes
+
+- 52c2c11: # Bound execution container swap
+
+  Disable swap for managed execution containers by setting their combined memory and swap limit equal to the existing memory limit. This prevents agent execution and deterministic checks from adding host swap pressure beyond their RAM allocation.
+
 ## 0.32.0
 
 ### Minor Changes
