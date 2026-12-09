@@ -4,6 +4,8 @@ For optional worker command presentation, see [compact output and complete diagn
 
 For original intent, source decisions and affected instruction evidence, see [change continuity](change-continuity.md). New implementation admissions require that assessment; unresolved guidance conflicts need their named owner before completion.
 
+In an instruction review, `sources` lists guidance files in the authenticated candidate repository inventory. Required installed guides, workflow prompts and skills must still be inspected; cite their exact reference and pinned package version or revision in `reason` or a relevant candidate source's `evidence`. A tracked `LIGHTHOUSE.md` can supply the candidate pointer to an ignored installed guide. The [instruction-review example](change-continuity.md) shows that representation; an ignored `node_modules` file or `/harness` path remains outside the candidate source list.
+
 Final reviews use [verified process guard dispositions](process-guards.md) to separate demonstrated guards, unqualified proposals and reasoned no-guard outcomes, retaining their evidence and maintenance owner.
 
 Use GitHub labels to request work. The router authenticates the owner, dispatches one worker and publishes its result. Installed policy can continue delivery automatically; questions, `future`, human reservations and required approvals stop it.
@@ -14,11 +16,11 @@ Before explaining or changing an adopter's process, read its installed `@juangca
 
 ## Writing and review
 
-Read the [audience policy](skills/audience-guidance/SKILL.md) when writing human explanations, agent instructions or UI/visual work. Human-facing outputs, including issue reports, PR summaries and change overviews, use Plain English then Humanizer and a final evidence comparison. Agent-facing instructions use Matt Pocock's Writing for Agents. Taste reviews visual work only and stays subordinate to the accepted UI contract.
+Read the [method policy](skills/audience-guidance/SKILL.md) for the pinned skills appropriate to the task. Human prose uses `write-like-human`, agent instructions use `write-for-llms`, implementation uses `write-maintainable-code`, and interface work uses `design-interfaces` under the accepted UI contract. The complete 18-skill snapshot, references and MIT licenses ship offline with the package; [the catalog](skill-catalog.json) records every resource hash and [the source register](skills/audience-guidance/sources.json) records entrypoint provenance.
 
-The policy includes reviewed immutable [source pins](skills/audience-guidance/sources.json) and explicit manual fallback reviews. A clean checkout or installed SDLC package needs no global writing skills or network access; delivery workers read the same packaged policy. Record which helper revision or fallback was used, without claiming an external skill ran. Existing workers receive the change only after their package or pinned source harness is updated through the normal installation route; this adds no workflow, gate or automatic installation.
+Commands are wrappers that may compose several skills. Their inputs, outputs, gates and authority remain stable while their selected methods evolve. The lifecycle skills compose the relevant analysis, design, quality, security, PR and learning methods. Availability does not require invoking all methods on every task. A missing required resource remains unavailable; personal installations and network downloads cannot silently replace the selected version.
 
-When repository instructions explicitly authorize it, the [code and architecture fallback](skills/audience-guidance/SKILL.md#code-and-architecture-review) lets an isolated worker complete its required review without a missing global helper. Record the fallback method, reviewed source, findings and missing evidence. Packaging that guidance does not prove a native worker used it or change any approval gate.
+Initialization and upgrade project the methods into the adopter and preserve ownership hashes. Read the CLI migration guide in the source checkout or the installed CLI package's `upgrades/agent-skills.md` for removal and installation. Workers receive the methods only after their package or immutable harness source pin is upgraded. Installation and native activation are separate evidence.
 
 For optional FF/hotfix assessments of sensitive surfaces, exact scope and evidence, see [risk-bound continuation](risk-delegation.md).
 
@@ -49,7 +51,11 @@ These actions require installed workers, enabled automation and the repository o
 | Required CI passes for a complete implementation candidate | Current PR head and adopted checks | Mark the PR ready and project `pr-ready`; wait for merge authorization. | [PR state](src/pr-state-actions.mjs) |
 | Approve the implementation PR | Completion installed; owner approval for current head and passing required checks | `integrate` assesses and performs the authorized merge. After successful post-merge CI, `review` records the retrospective and closes the issue if passed. | [Completion](completion.md) |
 
+When `future` pauses a manual implementation request, the router publishes a blocked handoff on the issue without dispatching a worker or publishing a candidate. Reobserving that request does not duplicate the handoff. Remove `future` when ready: an existing `implement` label remains the explicit continuation request; without it, request implementation again. Other authorization and publication failures still fail the execution.
+
 For direct implementation, the host scaffolds OpenSpec metadata before the agent starts. The agent preserves those fields and declares `skip_specs: true` only for a plan without specification changes. Before independent checks, the host materializes the final metadata while preserving existing provider bytes and completed implementation tasks.
+
+Before implementation invokes a model, the host checks explicit required verification files against the admitted source. An absent file requires an exact correction reason and authorized write scope for its creation. Repositories declaring Lighthouse or ProductShape adoption also need explicit, provider-valid PDaC v1alpha2 configuration and a valid accepted model. Prerequisite failures retain the source-bound preflight diagnostic, start no agent and cannot receive an automatic technical retry. Repair the adopter policy or product prerequisite, then request implementation again. Historical SDLC-only consumers without an adoption declaration remain unconfigured for this product check. The full candidate verification and independent checks still run after implementation; preflight grants no product approval or migration authority.
 
 When the admitted source already contains one completed, issue-bound archived implementation plan, the host validates its provider metadata, planning artifacts and task completion without recreating an active change. Incomplete evidence, multiple matching archives, active/archive conflicts or candidate rewrites stop requalification with a repair reason. The archive is planning evidence, not a completion receipt: independent checks, required review, forge checks and the original correction/deadline limits still apply. Adopters need the released SDLC correction and an updated workflow source/package-mode installation before retrying a real candidate; a source fix alone does not establish installed adoption.
 
@@ -218,3 +224,36 @@ The [telemetry contract](telemetry.md) covers collection from first startup, nat
 ## Engineering practice evidence
 
 The [practice evidence contract](practice-evidence.md) defines versioned source observations and common cumulative levels. Measurement integrity, native execution, hosting enforcement and current certification remain separate checks.
+
+## Required visual capture coverage
+
+New implementation admissions use visual request version 2. Before requesting visual work, the maintainer commits `.lighthouse/visual-evidence.json` with `schemaVersion: 1` and either `defaults` or `issues` keyed by issue number. Each selected plan has `server: {command, port}` and `required`, an independent list of one to six before/candidate captures. The port is 1024–65535; the server must listen on `0.0.0.0` in its isolated container. For example, an issue entry can contain:
+
+```json
+{
+  "schemaVersion": 1,
+  "issues": {
+    "18": {
+      "server": {"command": ["node", "server.mjs", "--host", "0.0.0.0", "--port", "4173"], "port": 4173},
+      "required": [{
+        "id": "items-new-wide",
+        "kind": "candidate",
+        "view": "/items",
+        "route": "/items/",
+        "state": "Empty list",
+        "viewport": {"width": 1280, "height": 720},
+        "appearance": "light",
+        "themeSelector": "html",
+        "steps": [],
+        "assertions": [{"selector": "main", "text": "No items yet"}]
+      }]
+    }
+  }
+}
+```
+
+Each required identity includes all fields shown above. `appearance` is `light`, `dark`, `system-light` or `system-dark` and sets the browser's preferred color scheme. The required `themeSelector` identifies the product's Lighthouse-themed root; the trusted driver verifies its actual `data-lh-theme` is `light`, `dark` or `system` as declared. This initial route requires that existing UI appearance contract; a preferred browser color scheme alone is insufficient. Use bounded `click`, `select` or `fill` steps with a CSS `selector` and, for selection/input, `value`; assert the product's actual theme attribute or control state when relevant. Assertions require a visible selector and can additionally match an exact `attribute`/`value` or contained `text`. There are at most twelve steps and twelve assertions per capture. Routes stay on the isolated product origin. Declare a matching `before` item for an existing view; the host captures it from the admitted source, and the candidate declares `baseline: existing`. New views instead give a concrete `baselineReason`. Product-specific state and appearance choices remain product-owned.
+
+The host ignores agent-supplied PNGs for version-2 implementation evidence and captures the actual source/candidate snapshots through separate credential-free server and Chromium containers on an internal network. The browser uses a trusted Node/Chromium driver without importing candidate dependencies. Source, styles, scripts, relevant configuration/assets, modes and planning files contribute to the capture-time identity; the publisher compares it against the assessed Git trees before writing. Only exact host-generated OpenSpec scaffold bytes at this issue's metadata path may be inert. Missing required identities, failed browser/state execution, stale inputs or unavailable protected-branch publication prevent complete visual evidence and retain the existing failure handoff/history.
+
+This initial route supports tracked source runnable with the selected image. Ignored dependencies, generated builds, authentication, auxiliary services, remote fonts/assets and additional interaction actions are outside its capture surface. Their absence cannot be reported as a successful capture. Nonvisual implementations can still explain not-applicability when no required plan is admitted. A visual implementation without independently admitted requirements blocks until the maintainer configures them and requests a fresh execution. Read-only planning still uses isolated proposed examples. Earlier requests and receipts remain readable with their original agent-declared provenance. Source implementation, release, workflow adoption, native qualification, visual judgement and owner acceptance remain separate.

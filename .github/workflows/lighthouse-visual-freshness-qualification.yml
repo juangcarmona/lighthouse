@@ -1,0 +1,101 @@
+name: Lighthouse visual freshness qualification
+on:
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: lighthouse-visual-freshness-qualification
+  cancel-in-progress: false
+jobs:
+  capture:
+    if: github.actor == github.repository_owner && github.triggering_actor == github.repository_owner && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: [self-hosted, linux, lighthouse-workflow]
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Install the exact published SDK without scripts
+        run: |
+          npm install --prefix "$RUNNER_TEMP/visual-freshness-sdk" --ignore-scripts --no-audit --no-fund --save-exact @juangcarmona/lighthouse-sdlc@0.31.0
+          echo "LIGHTHOUSE_TEST_PACKED_SDLC=$RUNNER_TEMP/visual-freshness-sdk/node_modules/@juangcarmona/lighthouse-sdlc" >> "$GITHUB_ENV"
+      - name: Bind the installed package to its published source and integrity
+        run: |
+          mkdir -p "$RUNNER_TEMP/lighthouse-visual-freshness-qualification"
+          npm view @juangcarmona/lighthouse-sdlc@0.31.0 version gitHead dist.integrity --json > "$RUNNER_TEMP/lighthouse-visual-freshness-qualification/published-metadata.json"
+      - name: Verify the published producer and publisher with labeled fixtures
+        run: node --test src/tests/visual-evidence.test.mjs src/tests/visual-publication.test.mjs
+      - name: Capture the current candidate and refuse stale or mismatched evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node src/tests/qualify-visual-freshness.mjs capture
+      - name: Reconcile this attempt's owned resources after interruption
+        if: always()
+        run: |
+          if [ -d "$RUNNER_TEMP/lighthouse-visual-freshness-qualification/ownership" ]; then
+            node src/tests/qualify-visual-freshness.mjs cleanup
+          fi
+      - name: Retain the qualification and cleanup receipts
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: visual-freshness-receipts-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/lighthouse-visual-freshness-qualification/*.json
+            ${{ runner.temp }}/lighthouse-visual-freshness-qualification/ownership/*.json
+          if-no-files-found: error
+          retention-days: 90
+      - name: Retain actual captures separately
+        if: success()
+        uses: actions/upload-artifact@v7
+        with:
+          name: visual-freshness-png-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/lighthouse-visual-freshness-qualification/evidence/visual/*.png
+          if-no-files-found: error
+          retention-days: 90
+  publish:
+    needs: capture
+    if: github.actor == github.repository_owner && github.triggering_actor == github.repository_owner
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Install the same exact SDK in a separate publisher
+        run: |
+          npm install --prefix "$RUNNER_TEMP/visual-freshness-sdk" --ignore-scripts --no-audit --no-fund --save-exact @juangcarmona/lighthouse-sdlc@0.31.0
+          echo "LIGHTHOUSE_TEST_PACKED_SDLC=$RUNNER_TEMP/visual-freshness-sdk/node_modules/@juangcarmona/lighthouse-sdlc" >> "$GITHUB_ENV"
+      - uses: actions/download-artifact@v8
+        with:
+          name: visual-freshness-receipts-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/lighthouse-visual-freshness-qualification
+      - uses: actions/download-artifact@v8
+        with:
+          name: visual-freshness-png-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/lighthouse-visual-freshness-qualification/evidence/visual
+      - name: Recheck the live source and publish immutable visual evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node src/tests/qualify-visual-freshness.mjs publish
+      - name: Retain publication proof
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: visual-freshness-publication-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/lighthouse-visual-freshness-qualification/publication.json
+          if-no-files-found: error
+          retention-days: 90

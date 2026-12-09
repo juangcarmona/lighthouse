@@ -1,5 +1,51 @@
 # @juangcarmona/lighthouse
 
+## 0.15.0
+
+### Minor Changes
+
+- Ship the complete reviewed juangcarmona skill catalog with immutable provenance. Preserve commands as lifecycle wrappers and compose repository preparation with Lighthouse's product, architecture and profile boundaries. Add a dry-run-first, ownership-aware upgrade that retires obsolete managed resources, blocks customized or unowned replacements and restores prior files when apply fails.
+
+### Patch Changes
+
+- Updated dependencies [911894c]
+- Updated dependencies
+  - @juangcarmona/lighthouse-sdlc@0.32.0
+
+## 0.14.1
+
+### Patch Changes
+
+- Updated dependencies [5939a97]
+  - @juangcarmona/lighthouse-sdlc@0.31.0
+
+## 0.14.0
+
+### Minor Changes
+
+- 044479a: # Optional standalone CSS semantic-token checking
+
+  Add separately opt-in standalone CSS semantic-token verification with adopted authority checks, explicit coverage and exact reviewed product exceptions. Preserve existing visual-profile compliance and gallery appearance.
+
+### Patch Changes
+
+- Updated dependencies [044479a]
+  - @juangcarmona/lighthouse-ui@0.2.2
+  - @juangcarmona/lighthouse-sdlc@0.30.3
+
+## 0.13.28
+
+### Patch Changes
+
+- Updated dependencies [c8ec873]
+- Updated dependencies [4b1fb05]
+- Updated dependencies [7a6b102]
+- Updated dependencies [868640f]
+- Updated dependencies [264a848]
+- Updated dependencies [7b42e99]
+- Updated dependencies [82fc243]
+  - @juangcarmona/lighthouse-sdlc@0.30.2
+
 ## 0.13.27
 
 ### Patch Changes

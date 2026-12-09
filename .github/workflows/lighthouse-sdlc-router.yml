@@ -13,7 +13,7 @@ on:
   pull_request:
     types: [ready_for_review, converted_to_draft, closed, reopened]
   workflow_run:
-    workflows: ["refine","integrate","triage","propose","apply review","implement","product-change","apply-product-change","Lighthouse verification","unattended","Lighthouse epic reconciliation"]
+    workflows: ["refine", "triage", "propose", "implement", "apply review", "product-change", "apply-product-change", "integrate", "unattended"]
     types: [completed]
   schedule:
     - cron: '*/5 * * * *'
@@ -82,7 +82,7 @@ env:
   LIGHTHOUSE_ENABLED_STAGES: triage,refine,propose,implement,integrate,review
   LIGHTHOUSE_AUTO_IMPLEMENT: true
   LIGHTHOUSE_COMPLETION_ENABLED: true
-  LIGHTHOUSE_PRODUCT_CHANGE_ENABLED: true
+  LIGHTHOUSE_PRODUCT_CHANGE_ENABLED: false
 jobs:
   pr-state:
     if: >-
@@ -103,7 +103,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: juangcarmona/lighthouse
-          ref: 98db254ed623aeebb3a29a3b814266335e08744a
+          ref: 98296632d642fe7587b7d9f61abc1f8090d8ff07
           persist-credentials: false
       - uses: actions/setup-node@v5
         with:
@@ -148,7 +148,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: juangcarmona/lighthouse
-          ref: 98db254ed623aeebb3a29a3b814266335e08744a
+          ref: 98296632d642fe7587b7d9f61abc1f8090d8ff07
           persist-credentials: false
       - uses: actions/setup-node@v5
         with:
@@ -206,7 +206,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: juangcarmona/lighthouse
-          ref: 98db254ed623aeebb3a29a3b814266335e08744a
+          ref: 98296632d642fe7587b7d9f61abc1f8090d8ff07
           persist-credentials: false
       - uses: actions/setup-node@v5
         with:
@@ -263,7 +263,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: juangcarmona/lighthouse
-          ref: 98db254ed623aeebb3a29a3b814266335e08744a
+          ref: 98296632d642fe7587b7d9f61abc1f8090d8ff07
           persist-credentials: false
       - uses: actions/setup-node@v5
         with:
@@ -279,7 +279,7 @@ jobs:
         with:
           name: ${{ steps.request.outputs.artifact }}
           path: ${{ runner.temp }}/lighthouse-${{ github.run_id }}-${{ github.run_attempt }}/dispatch.json
-          retention-days: 14
+          retention-days: 90
           if-no-files-found: error
       - name: Dispatch the independent stage
         if: steps.request.outputs.send == 'true'
@@ -328,7 +328,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: juangcarmona/lighthouse
-          ref: 98db254ed623aeebb3a29a3b814266335e08744a
+          ref: 98296632d642fe7587b7d9f61abc1f8090d8ff07
           persist-credentials: false
       - uses: actions/setup-node@v5
         with:

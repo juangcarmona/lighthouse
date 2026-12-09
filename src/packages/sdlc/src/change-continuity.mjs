@@ -16,8 +16,8 @@ export function assertRetainedIntent(request, issue, answers) {
 }
 
 export const instructionReviewContract = {
-  schemaVersion: 1, status: 'reviewed | not-applicable | blocked', reason: 'Scope and evidence for this assessment',
-  sources: [{ path: 'repository-relative guidance path', owner: 'project or owning provider', status: 'current | corrected | host-specific | stale | conflict | missing', evidence: 'Exact source, implementation or owning-tool check supporting this finding' }],
+  schemaVersion: 1, status: 'reviewed | not-applicable | blocked', reason: 'Scope and findings. Inspect required installed guides, workflow prompts and skills; record inspected references outside the candidate with their pinned package version or revision here or in source evidence.',
+  sources: [{ path: 'Guidance file in the authenticated candidate inventory, such as AGENTS.md or LIGHTHOUSE.md; ignored node_modules dependencies and /harness paths are outside this inventory', owner: 'project or owning provider', status: 'current | corrected | host-specific | stale | conflict | missing', evidence: 'Concrete source, implementation or owning-tool evidence; include exact inspected installed-guide, prompt or skill references and their pinned package version or revision when outside the candidate' }],
 };
 
 export function validateInstructionReview(value, files) {

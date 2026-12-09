@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "kind": "maintainer-local browser fixture; Docker and remote publication boundary simulation",
+  "sourceRevision": "d21d003feb21ac81f9a4377e1dfa7ea96ae6a888",
+  "runtime": {
+    "node": "v22.22.1",
+    "playwright": "1.64.1"
+  },
+  "driverSha256": "afd0f16f2f3aaa484b964846c40d05056c65034604b6c1d8f4b783bb1ad30205",
+  "cases": [
+    {
+      "captures": [
+        {
+          "id": "before",
+          "appearance": "light",
+          "viewport": {
+            "width": 1440,
+            "height": 1000
+          },
+          "actualUrl": "http://127.0.0.1:35949/gallery/",
+          "browser": "Chrome/156.0.8078.47",
+          "renderingInputs": "48321ae8d1034f9080531e374939c207c4339650cdf5f58137527ac96a795c63"
+        },
+        {
+          "id": "candidate",
+          "appearance": "light",
+          "viewport": {
+            "width": 1440,
+            "height": 1000
+          },
+          "actualUrl": "http://127.0.0.1:35949/gallery/",
+          "browser": "Chrome/156.0.8078.47",
+          "renderingInputs": "48321ae8d1034f9080531e374939c207c4339650cdf5f58137527ac96a795c63"
+        }
+      ],
+      "candidatePngs": [
+        {
+          "id": "before",
+          "sha256": "62d002096904eadd0ff58c3df4fb5b90f8717af7d1a5b28cbc6454c8be45e85f",
+          "bytes": 108207,
+          "viewport": {
+            "width": 1440,
+            "height": 1000
+          },
+          "appearance": "light"
+        },
+        {
+          "id": "candidate",
+          "sha256": "62d002096904eadd0ff58c3df4fb5b90f8717af7d1a5b28cbc6454c8be45e85f",
+          "bytes": 108207,
+          "viewport": {
+            "width": 1440,
+            "height": 1000
+          },
+          "appearance": "light"
+        }
+      ],
+      "staleMutationRejected": true,
+      "missingStateRejected": true,
+      "browserFailureRejected": true,
+      "missingRouteRejected": true,
+      "themeMismatchRejected": true
+    },
+    {
+      "captures": [
+        {
+          "id": "before",
+          "appearance": "dark",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "actualUrl": "http://127.0.0.1:43727/gallery/",
+          "browser": "Chrome/156.0.8078.47",
+          "renderingInputs": "48321ae8d1034f9080531e374939c207c4339650cdf5f58137527ac96a795c63"
+        },
+        {
+          "id": "candidate",
+          "appearance": "dark",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "actualUrl": "http://127.0.0.1:43727/gallery/",
+          "browser": "Chrome/156.0.8078.47",
+          "renderingInputs": "48321ae8d1034f9080531e374939c207c4339650cdf5f58137527ac96a795c63"
+        }
+      ],
+      "candidatePngs": [
+        {
+          "id": "before",
+          "sha256": "4bbe7d4de41116180f828c20ba2257ddda145d85ab083f0b8ecff1c447409345",
+          "bytes": 41915,
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "appearance": "dark"
+        },
+        {
+          "id": "candidate",
+          "sha256": "4bbe7d4de41116180f828c20ba2257ddda145d85ab083f0b8ecff1c447409345",
+          "bytes": 41915,
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "appearance": "dark"
+        }
+      ],
+      "staleMutationRejected": true,
+      "missingStateRejected": true,
+      "browserFailureRejected": true,
+      "missingRouteRejected": true,
+      "themeMismatchRejected": true
+    }
+  ],
+  "nativeWorkerQualified": false
+}
