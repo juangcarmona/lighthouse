@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "repository": "juangcarmona/lighthouse",
+  "issue": 781,
+  "runId": "ac315c0d096b195bf20bdc93dbd9ea807cdec1c83bd3a1e1d2043dead2cc95ea",
+  "workflowRunId": "48234519412",
+  "attempt": 1,
+  "stage": "implement",
+  "sourceRevision": "444fcaf8664db6bb1637f8579b4da8948d751be7",
+  "candidateTree": "79b31d3f149cc68247ed7a9a45a9539ef7dec212",
+  "assessmentSha256": "f3751e666d0a885c26b4d8be58a43e8ad1c6224a6d2e56752359f9b01a469ae6",
+  "capturePolicy": {
+    "requirementsSha256": "1b15d012a7b6e3566081c226fdbcac96b54bea7624b95864557cd3dd09a04620",
+    "inertMetadata": null
+  },
+  "status": "provided",
+  "reason": "Fresh qualification of the current gallery through the published SDK; no delivery or visual acceptance is asserted.",
+  "items": [
+    {
+      "id": "before-light",
+      "kind": "before",
+      "view": "/gallery/",
+      "state": "review dialog open with title focused",
+      "appearance": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "revision": "444fcaf8664db6bb1637f8579b4da8948d751be7",
+      "path": "evidence/visual/fb08090d9c0faba88ee27c8df981dbdb472216dee94d2b412c1c51b4d964b7d8.png",
+      "sha256": "fb08090d9c0faba88ee27c8df981dbdb472216dee94d2b412c1c51b4d964b7d8",
+      "bytes": 104648,
+      "producer": "isolated host browser capture",
+      "capture": {
+        "inputSha256": "fb7989101c737d85ad45746af26f8bfc10862576bcfb1160fe72bd3f6bc987c5",
+        "browser": "Chrome/156.0.8078.129",
+        "url": "http://product:4173/gallery/"
+      }
+    },
+    {
+      "id": "candidate-light",
+      "kind": "candidate",
+      "view": "/gallery/",
+      "state": "review dialog open with title focused",
+      "appearance": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "baseline": "existing",
+      "path": "evidence/visual/fb08090d9c0faba88ee27c8df981dbdb472216dee94d2b412c1c51b4d964b7d8.png",
+      "sha256": "fb08090d9c0faba88ee27c8df981dbdb472216dee94d2b412c1c51b4d964b7d8",
+      "bytes": 104648,
+      "producer": "isolated host browser capture",
+      "capture": {
+        "inputSha256": "fb7989101c737d85ad45746af26f8bfc10862576bcfb1160fe72bd3f6bc987c5",
+        "browser": "Chrome/156.0.8078.129",
+        "url": "http://product:4173/gallery/"
+      }
+    },
+    {
+      "id": "before-dark",
+      "kind": "before",
+      "view": "/gallery/",
+      "state": "review dialog open with title focused",
+      "appearance": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "revision": "444fcaf8664db6bb1637f8579b4da8948d751be7",
+      "path": "evidence/visual/e7b79234a419304ae7d9fb1c4d7ed4a393881a3adf18d3fe7b2eb51c40141708.png",
+      "sha256": "e7b79234a419304ae7d9fb1c4d7ed4a393881a3adf18d3fe7b2eb51c40141708",
+      "bytes": 41475,
+      "producer": "isolated host browser capture",
+      "capture": {
+        "inputSha256": "fb7989101c737d85ad45746af26f8bfc10862576bcfb1160fe72bd3f6bc987c5",
+        "browser": "Chrome/156.0.8078.129",
+        "url": "http://product:4173/gallery/"
+      }
+    },
+    {
+      "id": "candidate-dark",
+      "kind": "candidate",
+      "view": "/gallery/",
+      "state": "review dialog open with title focused",
+      "appearance": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "baseline": "existing",
+      "path": "evidence/visual/e7b79234a419304ae7d9fb1c4d7ed4a393881a3adf18d3fe7b2eb51c40141708.png",
+      "sha256": "e7b79234a419304ae7d9fb1c4d7ed4a393881a3adf18d3fe7b2eb51c40141708",
+      "bytes": 41475,
+      "producer": "isolated host browser capture",
+      "capture": {
+        "inputSha256": "fb7989101c737d85ad45746af26f8bfc10862576bcfb1160fe72bd3f6bc987c5",
+        "browser": "Chrome/156.0.8078.129",
+        "url": "http://product:4173/gallery/"
+      }
+    }
+  ]
+}
