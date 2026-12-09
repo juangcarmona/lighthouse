@@ -19,7 +19,7 @@ export function executionLimits(config, implementing = true) {
   return { cpus: 2, memory: implementing ? '4g' : '2g', pids: resources[implementing ? 'implementationPids' : 'planningPids'] ?? (implementing ? 1024 : 128) };
 }
 
-export const resourceArgs = limits => ['--cpus', String(limits.cpus), '--memory', limits.memory, '--pids-limit', String(limits.pids)];
+export const resourceArgs = limits => ['--cpus', String(limits.cpus), '--memory', limits.memory, '--memory-swap', limits.memory, '--pids-limit', String(limits.pids)];
 
 export function imageCommand(image) {
   const config = JSON.parse(execFileSync('docker', ['image', 'inspect', '--format', '{"entrypoint":{{json .Config.Entrypoint}},"command":{{json .Config.Cmd}}}', image], { encoding: 'utf8', timeout: 30000 }));

@@ -75,7 +75,8 @@ test('workspace commands exclude overlap, retain exit status and stop their chil
 });
 
 test('operator limits remain bounded and shared by both container phases', () => {
-  assert.deepEqual(resourceArgs(executionLimits({})), ['--cpus', '2', '--memory', '4g', '--pids-limit', '1024']);
+  assert.deepEqual(resourceArgs(executionLimits({})), ['--cpus', '2', '--memory', '4g', '--memory-swap', '4g', '--pids-limit', '1024']);
+  assert.deepEqual(resourceArgs(executionLimits({}, false)), ['--cpus', '2', '--memory', '2g', '--memory-swap', '2g', '--pids-limit', '128']);
   assert.equal(executionLimits({}, false).pids, 128);
   assert.equal(executionLimits({ resources: { implementationPids: 512, planningPids: 256 } }).pids, 512);
   for (const resources of [null, [], { other: 512 }, { implementationPids: 0 }, { implementationPids: 4097 }, { implementationPids: '512' }, { planningPids: 128.5 }]) {
