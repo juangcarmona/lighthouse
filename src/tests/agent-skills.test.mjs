@@ -105,6 +105,10 @@ for (const failure of ['write', 'verification']) test(`a ${failure} failure rest
   try {
     await writeFile(preload, `import fs from 'node:fs/promises';\nimport { syncBuiltinESMExports } from 'node:module';\nconst original = fs.writeFile; let failed = false;\nfs.writeFile = async (path, ...args) => { if (!failed && String(path).includes('/write-for-llms/') && String(path).includes('.tmp-')) { failed = true; throw new Error('injected write failure'); } return original(path, ...args); }; syncBuiltinESMExports();\n`);
     if (failure === 'verification') await writeFile(preload, `import fs from 'node:fs/promises';\nimport { syncBuiltinESMExports } from 'node:module';\nconst original = fs.rename; let failed = false;\nfs.rename = async (from, to) => { await original(from, to); if (!failed && String(to).endsWith('/write-for-llms/SKILL.md')) { failed = true; await fs.writeFile(to, 'injected corruption'); } }; syncBuiltinESMExports();\n`);
+    const previousState = JSON.parse(await readFile(resolve(root, '.lighthouse/upgrade.json'), 'utf8'));
+    await writeFile(resolve(root, '.lighthouse/commands.json'), 'Previously managed aliases\n');
+    previousState.files['.lighthouse/commands.json'].hash = skillHash('Previously managed aliases\n');
+    await writeFile(resolve(root, '.lighthouse/upgrade.json'), `${JSON.stringify(previousState, null, 2)}\n`);
     await chmod(resolve(root, '.lighthouse/commands.json'), 0o444);
     await chmod(resolve(root, '.agents/skills/humanizer/SKILL.md'), 0o700);
     await chmod(resolve(root, '.lighthouse/upgrade.json'), 0o600);
