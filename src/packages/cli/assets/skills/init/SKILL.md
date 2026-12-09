@@ -7,6 +7,8 @@ description: Turn a natural-language project request into a reviewable Lighthous
 
 Use this skill when an adopter describes a project in product terms and wants Lighthouse to prepare its foundation.
 
+Compose the packaged `lighthouse-repository-preparation` skill with `prepare-repo-for-ai` when preparing or reconciling agent guidance. Lighthouse supplies its selected layout, configured product and architecture authorities, profiles and command contracts. In an adopter read `.agents/skills/lighthouse-repository-preparation/SKILL.md`; in the source checkout read `src/packages/sdlc/skills/repository-preparation/SKILL.md`. Keep provider-owned initialization with its installed CLI and preserve existing instructions.
+
 ## Inputs
 
 1. Read the installed profile catalog and the repository's current Lighthouse manifest when one exists.

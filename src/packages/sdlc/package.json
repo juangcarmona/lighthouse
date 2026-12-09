@@ -1,6 +1,6 @@
 {
   "name": "@juangcarmona/lighthouse-sdlc",
-  "version": "0.31.0",
+  "version": "0.32.0",
   "type": "module",
   "description": "Provider-neutral SDLC skills, commands and route contracts for Lighthouse adopters",
   "repository": {
@@ -41,6 +41,7 @@
     "stages.json",
     "schemas",
     "skills",
+    "skill-catalog.json",
     "workflows",
     "src",
     "unattended.md",
@@ -60,6 +61,9 @@
     "lighthouse-sdlc": "./src/sdlc.mjs"
   },
   "exports": {
+    "./skills": "./src/skills.mjs",
+    "./skill-catalog.json": "./skill-catalog.json",
+    "./skills/*": "./skills/*",
     ".": "./src/sdlc.mjs",
     "./triage": "./src/triage.mjs",
     "./request-triage": "./src/request-triage.mjs",

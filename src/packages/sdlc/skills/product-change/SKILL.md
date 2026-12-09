@@ -5,7 +5,9 @@ description: Prepare and refine one ProductShape change from an authorized idea 
 
 # Prepare a Product Change
 
-For human-facing proposals, decision requests or agent-facing instructions, read and apply [the audience policy](../audience-guidance/SKILL.md). Record the pinned helper or fallback review used; preserve provider-owned product semantics and approval state.
+Use [manage-product](../manage-product/SKILL.md) for problem and priority reasoning while the installed ProductShape workflow retains artifact mechanics and approval authority.
+
+For human-facing proposals, decision requests or agent-facing instructions, read and apply [the audience policy](../audience-guidance/SKILL.md). Record the pinned method and source revision used; preserve provider-owned product semantics and approval state.
 
 Use this skill only when the host dispatches the `product-change` worker and supplies its authenticated request and product workflow context. An idea request authorizes product discovery and a candidate only. A parent handoff also carries the issue's existing scope and authorization; do not broaden it.
 

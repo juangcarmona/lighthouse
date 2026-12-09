@@ -140,3 +140,9 @@ Applications that need sign-in follow the [external identity contract](assets/pr
 ## License
 
 Lighthouse-authored material in this package is licensed under [Apache-2.0](LICENSE); retain [NOTICE](NOTICE) and the applicable license and attribution when redistributing it. Copied or adapted guidance, workflows, scripts, styles and templates keep those terms. This does not assign a license to unrelated consumer code. External dependencies and integrations retain their own licenses.
+
+## Packaged skill methods
+
+Initialization installs the pinned SDLC skill catalog into `.agents/skills/`, alongside Lighthouse's selection policy and repository preparation composition. Skills supply methods; commands retain their existing inputs, outputs, gates and authority and may compose several methods. The catalog includes all conditional references and per-skill MIT licenses, so delivery does not require personal skills or live downloads.
+
+Existing adopters follow [the catalog upgrade guide](upgrades/agent-skills.md). The dry-run-first script uses recorded ownership, blocks ambiguous or customized skill replacements, removes obsolete managed resources and rolls back failed writes. Root instructions should point to `.agents/skills/lighthouse-audience-guidance/SKILL.md`; existing project-owned instructions require explicit reconciliation.

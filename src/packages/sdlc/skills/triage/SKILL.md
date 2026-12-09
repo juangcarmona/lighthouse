@@ -5,9 +5,11 @@ description: Use when a work item enters the Lighthouse lifecycle and needs size
 
 # Triage
 
+Use [analyze-problem](../analyze-problem/SKILL.md) when the request needs evidence or consequential uncertainty resolved; retain the intake contract and explained estimate.
+
 Classify one work item before refinement.
 
-For human-facing assessments or agent-facing instructions, read and apply [the audience policy](../audience-guidance/SKILL.md) before returning the result. Record the pinned helper or fallback review used.
+For human-facing assessments or agent-facing instructions, read and apply [the audience policy](../audience-guidance/SKILL.md) before returning the result. Record the pinned method and source revision used.
 
 ## Steps
 
