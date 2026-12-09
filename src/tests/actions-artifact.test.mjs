@@ -172,6 +172,37 @@ test('optional recovery evidence distinguishes confirmed absence from incomplete
   ]) await assert.rejects(readActionsJson(async () => inventory, 'owner/repo', 100, 'result', 'envelope.json', true), /inventory|bound|unavailable/);
 });
 
+test('missing and expired required receipts identify the original artifact and run without a substitute', async t => {
+  let downloads = 0;
+  t.mock.method(childProcess, 'execFileSync', () => { downloads++; throw Error('Must not download substitute evidence'); });
+  syncBuiltinESMExports();
+  try {
+    for (const [reason, artifacts] of [
+      ['missing', [{ id: 20, name: 'agent', expired: false, size_in_bytes: 10 }]],
+      ['expired', [{ id: 21, name: 'result', expired: true, size_in_bytes: 10 }]],
+    ]) {
+      let inventories = 0;
+      const api = async path => {
+        assert.equal(path, 'actions/runs/100/artifacts?per_page=100');
+        inventories++;
+        return { total_count: artifacts.length, artifacts };
+      };
+      await assert.rejects(readActionsJson(api, 'owner/repo', 100, 'result', 'envelope.json'), error => {
+        assert.equal(error.code, 'ACTIONS_ARTIFACT_UNAVAILABLE');
+        assert.equal(error.reason, reason);
+        assert.equal(error.artifact, 'result');
+        assert.equal(error.runId, '100');
+        assert.equal(error.repository, 'owner/repo');
+        assert.ok(error.message.includes('https://github.com/owner/repo/actions/runs/100'));
+        assert.match(error.message, /fresh authenticated evidence/);
+        return true;
+      });
+      assert.equal(inventories, 1);
+    }
+    assert.equal(downloads, 0);
+  } finally { t.mock.restoreAll(); syncBuiltinESMExports(); }
+});
+
 test('production archive reader distinguishes an absent envelope from empty, null and malformed members without another interpreter', async t => {
   let bytes;
   t.mock.method(childProcess, 'execFileSync', (command, args, options) => {
