@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import { loadProfile, evidenceProtection } from './completion-state.mjs';
-import { readVisualFile, validatePng, validateVisualEvidence } from './visual-evidence.mjs';
+import { readVisualFile, validatePng, validateVisualEvidence, visualInputIdentity } from './visual-evidence.mjs';
 import { validatePublishable } from './process-publication.mjs';
 
 const digest = value => createHash('sha256').update(value).digest('hex');
@@ -16,11 +16,26 @@ export async function publishVisualEvidence(api, request, envelope, directory, {
   const receipt = JSON.parse(await readVisualFile(directory, 'visual-evidence.json', 32000));
   if (receipt.schemaVersion !== 1 || receipt.repository !== request.repository || receipt.issue !== request.issue || receipt.runId !== request.runId || receipt.workflowRunId !== String(request.workflowRunId) || receipt.attempt !== Number(request.attempt) || receipt.stage !== request.stage || receipt.sourceRevision !== request.sourceRevision || receipt.candidateTree !== candidateTree || receipt.assessmentSha256 !== digest(JSON.stringify(assessment)) || receipt.items?.length !== assessment.items.length) throw Error('Visual evidence does not bind this request and candidate');
   if (!/^[a-f0-9]{40}$/.test(request.sourceRevision) || request.stage === 'implement' && !/^[a-f0-9]{40}$/.test(candidateTree ?? '') || !Number.isSafeInteger(request.issue) || request.issue < 1 || !/^[1-9]\d*$/.test(String(request.workflowRunId)) || !Number.isSafeInteger(Number(request.attempt)) || Number(request.attempt) < 1) throw Error('Invalid visual publication identity');
+  const trusted = request.stage === 'implement' && request.visualEvidence?.schemaVersion === 2;
+  let sourceInput, candidateInput;
+  if (trusted) {
+    const plan = request.visualEvidence.requirements, inert = receipt.capturePolicy?.inertMetadata;
+    if (receipt.capturePolicy?.requirementsSha256 !== digest(JSON.stringify(plan)) || inert && inert.path !== `openspec/changes/issue-${request.issue}-proposal/.openspec.yaml`) throw Error('Visual capture requirements or inert boundary changed');
+    const source = await api(`git/commits/${request.sourceRevision}`);
+    const before = await api(`git/trees/${source.tree.sha}?recursive=1`), candidate = await api(`git/trees/${candidateTree}?recursive=1`);
+    if (before.truncated || candidate.truncated || !Array.isArray(before.tree) || !Array.isArray(candidate.tree) || before.tree.length > 10000 || candidate.tree.length > 10000) throw Error('Visual rendering inputs are unavailable or exceed bounds');
+    sourceInput = visualInputIdentity(before.tree);
+    candidateInput = visualInputIdentity(candidate.tree, inert);
+  }
   const files = new Map();
   for (const [index, item] of receipt.items.entries()) {
-    const { path, sha256, bytes, producer, htmlSha256, ...metadata } = item;
+    const { path, sha256, bytes, producer, htmlSha256, capture, ...metadata } = item;
     const { html, path: originalPath, ...expected } = assessment.items[index];
-    if (!isDeepStrictEqual(metadata, expected) || path !== `evidence/visual/${sha256}.png` || !/^[a-f0-9]{64}$/.test(sha256) || producer !== (html === undefined ? 'agent-declared capture' : 'isolated proposed-design renderer') || htmlSha256 !== (html === undefined ? undefined : digest(html))) throw Error('Visual receipt metadata changed');
+    if (!isDeepStrictEqual(metadata, expected) || path !== `evidence/visual/${sha256}.png` || !/^[a-f0-9]{64}$/.test(sha256) || producer !== (trusted ? 'isolated host browser capture' : html === undefined ? 'agent-declared capture' : 'isolated proposed-design renderer') || htmlSha256 !== (html === undefined ? undefined : digest(html))) throw Error('Visual receipt metadata changed');
+    if (trusted) {
+      const required = request.visualEvidence.requirements.required.find(required => required.id === item.id);
+      if (capture?.inputSha256 !== (item.kind === 'before' ? sourceInput : candidateInput) || typeof capture.browser !== 'string' || !/^(?:HeadlessChrome|Chrome)\/[\d.]+$/.test(capture.browser) || capture.url !== `http://product:${request.visualEvidence.requirements.server.port}${required.route}`) throw Error('Visual capture is stale, incomplete or lacks trusted browser provenance');
+    } else if (capture !== undefined || receipt.capturePolicy !== undefined) throw Error('Unexpected trusted visual capture metadata');
     const content = validatePng(await readVisualFile(directory, path), item.viewport);
     if (content.length !== bytes || digest(content) !== sha256) throw Error('Visual capture content changed');
     files.set(`${sha256}.png`, content);
@@ -30,7 +45,7 @@ export async function publishVisualEvidence(api, request, envelope, directory, {
   const profile = await loadProfile(api, request.repository, request.baseRevision ?? request.sourceRevision);
   if (profile.evidenceBranch === repository.default_branch) throw Error('Visual evidence branch must be separate from source');
   const prefix = `visual/issue-${request.issue}/runs/${request.workflowRunId}/attempt-${request.attempt}`;
-  const report = `# Visual evidence for #${request.issue}\n\nStage: ${request.stage}. Source: \`${request.sourceRevision}\`. Candidate tree: \`${candidateTree ?? 'not an implementation'}\`.\n\n${escape(assessment.reason)}\n\n${receipt.items.map(item => `## ${escape(item.id)}: ${item.kind}\n\nView: ${escape(item.view)}. State: ${escape(item.state)}. Viewport: ${item.viewport.width} × ${item.viewport.height}. Producer: ${item.producer}.\n\n![${escape(item.view)} — ${item.kind}](${item.sha256}.png)\n`).join('\n')}\nProposed designs are illustrative. Candidate captures are agent-declared; the host verifies their bytes and binds them to the independently checked candidate tree. Images grant no visual acceptance, merge or release approval.\n`;
+  const report = `# Visual evidence for #${request.issue}\n\nStage: ${request.stage}. Source: \`${request.sourceRevision}\`. Candidate tree: \`${candidateTree ?? 'not an implementation'}\`.\n\n${escape(assessment.reason)}\n\n${receipt.items.map(item => `## ${escape(item.id)}: ${item.kind}\n\nView: ${escape(item.view)}. State: ${escape(item.state)}. Viewport: ${item.viewport.width} × ${item.viewport.height}. Appearance: ${escape(item.appearance ?? 'undeclared historical capture')}. Producer: ${item.producer}.${item.capture ? ` Rendering inputs: \`${item.capture.inputSha256}\`. Browser: ${escape(item.capture.browser)}.` : ''}\n\n![${escape(item.view)} — ${item.kind}](${item.sha256}.png)\n`).join('\n')}\nProposed designs are illustrative. ${trusted ? 'The isolated host browser executed the admitted routes and state assertions against source snapshots. Rendering-input identities match the assessed trees.' : 'Historical candidate captures are agent-declared; the host verifies their bytes and final-tree attachment, without capture-time freshness or independent browser proof.'} Images grant no visual acceptance, merge or release approval.\n`;
   const textFiles = validatePublishable({ 'report.md': report, 'receipt.json': JSON.stringify(receipt, null, 2) + '\n' });
   for (const [name, content] of Object.entries(textFiles)) files.set(name, Buffer.from(content));
   const branch = profile.evidenceBranch;

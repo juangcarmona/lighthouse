@@ -12,8 +12,15 @@ async function readActionsArchive(api, repository, runId, name, optional = false
   const artifacts = await api(`actions/runs/${runId}/artifacts?per_page=100`);
   if (artifacts.total_count > 100) throw Error('Artifact collection exceeds its bound');
   if (!Array.isArray(artifacts.artifacts) || artifacts.total_count !== artifacts.artifacts.length) throw Error('Incomplete artifact inventory');
-  const matches = artifacts.artifacts.filter(a => a.name === name && !a.expired);
-  if (optional && !artifacts.artifacts.some(a => a.name === name)) return null;
+  const named = artifacts.artifacts.filter(a => a.name === name);
+  if (optional && !named.length) return null;
+  const matches = named.filter(a => !a.expired);
+  if (!named.length || !matches.length) {
+    const reason = named.length ? 'expired' : 'missing';
+    throw Object.assign(Error(`Required artifact unavailable (${reason}): ${name} in https://github.com/${repository}/actions/runs/${runId}. Continuation remains blocked; obtain fresh authenticated evidence. Comments, local copies and agent logs cannot replace this receipt.`), {
+      code: 'ACTIONS_ARTIFACT_UNAVAILABLE', repository, runId: String(runId), artifact: name, reason,
+    });
+  }
   if (matches.length !== 1 || matches[0].size_in_bytes > 2 * 1024 * 1024) throw Error('Required artifact unavailable, ambiguous or too large');
   let bytes;
   for (let attempt = 1; attempt <= 3; attempt++) {

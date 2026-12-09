@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { projectSkillFiles } from './skills.mjs';
 import { measurementCli } from './measurement-cli.mjs';
 import { acceptanceCli } from './delivery-acceptance-cli.mjs';
 import { practiceCli } from './practice-cli.mjs';
@@ -35,6 +36,7 @@ async function exists(path) {
 
 async function verifyContract() {
   const problems = [];
+  try { projectSkillFiles(); } catch (error) { problems.push(`Invalid packaged skills: ${error.message}`); }
   let contract;
   try { contract = await readJson(contractPath); }
   catch (error) { return [`Cannot read contract.json: ${error.message}`]; }

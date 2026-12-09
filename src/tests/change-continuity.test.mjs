@@ -1,9 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { mkdtemp, mkdir, writeFile, readFile, rm } from 'node:fs/promises';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { pathToFileURL, fileURLToPath } from 'node:url';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { taskDigest } from '../packages/sdlc/src/digests.mjs';
-import { retainedChangeContext, assertRetainedIntent, validateInstructionReview } from '../packages/sdlc/src/change-continuity.mjs';
-import { validateStageEnvelope } from '../packages/sdlc/src/host-contract.mjs';
-import { stageContext } from '../packages/sdlc/src/unattended-runtime.mjs';
+
+const harness = process.env.LIGHTHOUSE_TEST_PACKED_SDLC ? pathToFileURL(join(process.env.LIGHTHOUSE_TEST_PACKED_SDLC, 'src/')) : new URL('../packages/sdlc/src/', import.meta.url);
+const { retainedChangeContext, assertRetainedIntent, validateInstructionReview } = await import(new URL('change-continuity.mjs', harness));
+const { validateStageEnvelope } = await import(new URL('host-contract.mjs', harness));
+const { stageContext } = await import(new URL('unattended-runtime.mjs', harness));
+const { committedSource } = await import(new URL('verification-integrity.mjs', harness));
 
 const issue = { number: 104, title: 'Retain intent', body: 'Criteria, unresolved question and decision references stay here.', updated_at: '2026-11-18T00:00:00Z', ownerAnswers: [] };
 const request = { repository: 'owner/project', issue: 104, stage: 'implement', runId: 'a'.repeat(64), sourceRevision: 'b'.repeat(40), taskDigest: taskDigest(issue, []), instructionReview: 1 };
@@ -42,4 +50,54 @@ test('new implementation requests require the instruction assessment and preserv
   const { instructionReview, ...legacy } = request;
   delete envelope.result.output.instructionReview;
   assert.deepEqual(validateStageEnvelope(envelope, legacy), []);
+});
+
+test('both generated implementation contexts explain candidate paths and required installed-guide inspection', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'lighthouse-instruction-context-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  await writeFile(join(root, 'request.json'), JSON.stringify(request));
+  await writeFile(join(root, 'issue.json'), JSON.stringify(issue));
+  const generated = spawnSync(process.execPath, [fileURLToPath(new URL('host-contract.mjs', harness)), 'context', join(root, 'request.json'), join(root, 'issue.json')], { encoding: 'utf8' });
+  assert.equal(generated.status, 0, generated.stderr);
+  const direct = JSON.parse(generated.stdout), unattended = stageContext(request, issue);
+  assert.deepEqual(direct.contract.instructionReview, unattended.contract.instructionReview);
+  const contract = direct.contract.instructionReview;
+  assert.match(contract.sources[0].path, /authenticated candidate inventory/);
+  assert.match(contract.sources[0].path, /node_modules.*outside this inventory/);
+  assert.match(contract.reason, /Inspect required installed guides, workflow prompts and skills/);
+  assert.match(contract.reason, /pinned package version or revision.*source evidence/);
+  assert.match(contract.sources[0].evidence, /exact inspected.*pinned package version or revision/);
+});
+
+test('an inspected ignored guide supports a tracked pointer but cannot become a candidate source', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'lighthouse-instruction-inventory-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const guide = 'node_modules/@juangcarmona/lighthouse-sdlc/README.md';
+  await mkdir(join(root, 'node_modules/@juangcarmona/lighthouse-sdlc'), { recursive: true });
+  await writeFile(join(root, '.gitignore'), 'node_modules/\n');
+  await writeFile(join(root, 'AGENTS.md'), 'For delivery instructions read LIGHTHOUSE.md.\n');
+  await writeFile(join(root, 'LIGHTHOUSE.md'), `Read ${guide} before delivery.\n`);
+  await writeFile(join(root, 'package.json'), JSON.stringify({ private: true, devDependencies: { '@juangcarmona/lighthouse-sdlc': '0.30.1' } }));
+  await writeFile(join(root, 'node_modules/@juangcarmona/lighthouse-sdlc/package.json'), JSON.stringify({ name: '@juangcarmona/lighthouse-sdlc', version: '0.30.1' }));
+  await writeFile(join(root, guide), await readFile(new URL('../README.md', harness)));
+  const git = args => execFileSync('git', ['-C', root, '-c', 'core.hooksPath=/dev/null', '-c', 'user.name=Fixture', '-c', 'user.email=fixture@localhost', ...args], { encoding: 'utf8' });
+  git(['init', '--template=', '--initial-branch=main', '-q']); git(['add', '.']); git(['commit', '-qm', 'Fixture instruction inventory']);
+  const files = await committedSource(root, git(['rev-parse', 'HEAD']).trim());
+  assert.equal(files.has(guide), false);
+  assert.match(await readFile(join(root, guide), 'utf8'), /Required installed guides, workflow prompts and skills must still be inspected/);
+  const documentation = await readFile(new URL('../change-continuity.md', harness), 'utf8');
+  const example = JSON.parse(documentation.match(/```json\n([\s\S]*?)\n```/)[1]);
+  const installed = JSON.parse(await readFile(join(root, 'node_modules/@juangcarmona/lighthouse-sdlc/package.json')));
+  assert.ok(example.sources[0].evidence.includes(`${installed.name}@${installed.version}`));
+  assert.ok(example.sources[0].evidence.includes(guide));
+  assert.deepEqual(validateInstructionReview(example, files), []);
+  const envelope = stageContext(request, issue).contract.envelope;
+  envelope.result.output.instructionReview = example;
+  assert.deepEqual(validateStageEnvelope(envelope, request), []);
+  for (const path of [guide, '/harness/README.md', 'absent-guidance.md']) {
+    const unsupported = { ...example, sources: [{ ...example.sources[0], path }] };
+    assert.ok(validateInstructionReview(unsupported, files).length, path);
+  }
+  const unsupported = { ...example, sources: [{ ...example.sources[0], path: guide }] };
+  assert.match(validateInstructionReview(unsupported, files).join('\n'), /Reviewed instruction source is absent from the candidate: node_modules/);
 });

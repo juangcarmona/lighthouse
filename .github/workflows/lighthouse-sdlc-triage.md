@@ -71,7 +71,7 @@ steps:
     uses: actions/checkout@v5
     with:
       repository: juangcarmona/lighthouse
-      ref: 98db254ed623aeebb3a29a3b814266335e08744a
+      ref: 98296632d642fe7587b7d9f61abc1f8090d8ff07
       path: .lighthouse-harness
       persist-credentials: false
   - name: Load the authorized issue context
@@ -92,7 +92,7 @@ post-steps:
         ${{ runner.temp }}/lighthouse-${{ github.run_id }}-${{ github.run_attempt }}/runtime.json
         ${{ runner.temp }}/lighthouse-${{ github.run_id }}-${{ github.run_attempt }}/engine-error.json
       if-no-files-found: error
-      retention-days: 14
+      retention-days: 90
   - name: Preserve OpenCode diagnostic events
     if: always()
     uses: actions/upload-artifact@v7
@@ -124,7 +124,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: juangcarmona/lighthouse
-          ref: 98db254ed623aeebb3a29a3b814266335e08744a
+          ref: 98296632d642fe7587b7d9f61abc1f8090d8ff07
           persist-credentials: false
       - uses: actions/setup-node@v5
         with:
@@ -141,7 +141,7 @@ jobs:
           name: lighthouse-input-${{ inputs.issue }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/lighthouse-${{ github.run_id }}-${{ github.run_attempt }}/
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 90
       - name: Release reservation if preparation failed
         if: failure()
         env:
@@ -186,7 +186,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: juangcarmona/lighthouse
-          ref: 98db254ed623aeebb3a29a3b814266335e08744a
+          ref: 98296632d642fe7587b7d9f61abc1f8090d8ff07
           persist-credentials: false
       - uses: actions/setup-node@v5
         with:

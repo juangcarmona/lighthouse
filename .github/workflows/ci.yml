@@ -59,7 +59,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: 848c06aac16f51383c8b2ff3b8cc2d1d11aae081
+          ref: 98296632d642fe7587b7d9f61abc1f8090d8ff07
           persist-credentials: false
       - uses: actions/setup-node@v5
         with:
@@ -86,7 +86,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: 848c06aac16f51383c8b2ff3b8cc2d1d11aae081
+          ref: 98296632d642fe7587b7d9f61abc1f8090d8ff07
           persist-credentials: false
       - uses: actions/setup-node@v5
         with:
