@@ -51,7 +51,7 @@ export function tokenMeter(limit) {
   };
 }
 
-export const resourceArgs = limits => ['--cpus', String(limits.cpus), '--memory', limits.memory, '--pids-limit', String(limits.pids)];
+export const resourceArgs = limits => ['--cpus', String(limits.cpus), '--memory', limits.memory, '--memory-swap', limits.memory, '--pids-limit', String(limits.pids)];
 
 export function imageCommand(image) {
   const config = JSON.parse(execFileSync('docker', ['image', 'inspect', '--format', '{"entrypoint":{{json .Config.Entrypoint}},"command":{{json .Config.Cmd}}}', image], { encoding: 'utf8', timeout: 30000 }));
