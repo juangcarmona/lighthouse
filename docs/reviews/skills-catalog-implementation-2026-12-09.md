@@ -19,10 +19,11 @@ The candidate prepares CLI 0.15.0 and SDLC 0.32.0. It vendors 18 methods and 70 
 - Targeted methods, policy, starter, package, license and housekeeping suites: 51 passed.
 - CLI upgrade and authority regression selection: 14 passed.
 - Packed consumer installation and verification: passed, including its 42 contract tests.
+- Final dependency-absence, migration and starter boundary selection: 16 passed; exact tarball inventory and migration selection: 12 passed.
 - Markdown checks and local documentation links: passed.
 - OpenSpec strict validation and Product Change overlay validation: passed.
 
-The full repository verification is running; its final result will be recorded before delivery. The broad existing OpenSpec citation inventory also contains stale citations and one unclassified document outside this change; the scoped catalog citations are all current, with no tampered or unresolved references.
+The PR checks record full repository verification for each candidate revision. The first complete run found one outdated expected CLI file inventory after 1607 passing tests and 15 skips; the inventory now includes the three new upgrade resources, and its exact comparison passes. The final candidate requires green full-suite checks before readiness. The broad existing OpenSpec citation inventory also contains stale citations and one unclassified document outside this change; the scoped catalog citations are all current, with no tampered or unresolved references.
 
 ## Reproduction and boundaries
 

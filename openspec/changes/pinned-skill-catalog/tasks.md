@@ -6,10 +6,10 @@
 - [x] Package complete immutable methods and Lighthouse-specific preparation and selection guidance.
 - [x] Implement managed retirement, path checks, transactional apply and rollback.
 - [x] Deliver starter resources, upgrade script, guide and coordinated package versions.
-- [ ] Complete repository and package-consumer checks and record the results.
-- [ ] Publish the bounded candidate as a draft PR for human product and code review.
+- [x] Verify targeted migration, package, consumer adoption and dependency-absence boundaries; record completed results and the full-suite correction.
+- [x] Publish the bounded candidate as draft PR #800 for human product and code review.
 
-Merge, registry publication, worker deployment and native activation are subsequent authority-bound steps.
+Full repository and forge checks are tracked per revision in PR #800 and must pass before candidate readiness. Merge, registry publication, worker deployment and native activation are subsequent authority-bound steps.
 
 ## Product grounding
 
