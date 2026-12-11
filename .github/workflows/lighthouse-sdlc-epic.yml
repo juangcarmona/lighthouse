@@ -73,12 +73,12 @@ jobs:
     env:
       LIGHTHOUSE_ISSUE: ${{ inputs.issue }}
     steps:
-      - uses: actions/checkout@v5
+      - name: Select Node for the published harness
+        uses: actions/setup-node@v5
         with:
-          repository: juangcarmona/lighthouse
-          ref: 98296632d642fe7587b7d9f61abc1f8090d8ff07
-          path: .lighthouse-harness
-          persist-credentials: false
+          node-version: 24
+      - name: Install the published Lighthouse harness
+        run: npm install --prefix .lighthouse-harness --ignore-scripts --no-audit --no-fund --package-lock=true --save-exact @juangcarmona/lighthouse-sdlc@0.34.0
       - uses: actions/setup-node@v5
         with:
           node-version: 24
@@ -102,7 +102,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           LIGHTHOUSE_CI_APP_CLIENT_ID: ${{ vars.LIGHTHOUSE_CI_APP_CLIENT_ID }}
           LIGHTHOUSE_CI_APP_PRIVATE_KEY: ${{ secrets.LIGHTHOUSE_CI_APP_PRIVATE_KEY }}
-        run: node .lighthouse-harness/src/packages/sdlc/src/epic-native.mjs
+        run: node .lighthouse-harness/node_modules/@juangcarmona/lighthouse-sdlc/src/epic-native.mjs
       - name: Preserve the epic journal
         if: always() && inputs.action != 'accept-aggregate' && inputs.action != 'recover-publication'
         uses: actions/upload-artifact@v7
@@ -140,7 +140,7 @@ jobs:
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node .lighthouse-harness/src/packages/sdlc/src/telemetry-workflow.mjs
+        run: node .lighthouse-harness/node_modules/@juangcarmona/lighthouse-sdlc/src/telemetry-workflow.mjs
       - name: Preserve workflow telemetry
         if: always()
         continue-on-error: true

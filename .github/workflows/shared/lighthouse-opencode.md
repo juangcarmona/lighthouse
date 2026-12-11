@@ -10,7 +10,7 @@ engine:
       tools-allowlist: true
     execution:
       command-name: node
-      args: [.lighthouse-harness/src/packages/sdlc/src/opencode-execute.mjs]
+      args: [.lighthouse-harness/node_modules/@juangcarmona/lighthouse-sdlc/src/opencode-execute.mjs]
       step-name: OpenCode progress and result
       write-timestamp: true
     log-parser: |
@@ -29,7 +29,7 @@ post-steps:
     continue-on-error: true
     env:
       GH_TOKEN: ${{ github.token }}
-    run: node .lighthouse-harness/src/packages/sdlc/src/telemetry-workflow.mjs
+    run: node .lighthouse-harness/node_modules/@juangcarmona/lighthouse-sdlc/src/telemetry-workflow.mjs
   - name: Preserve agent telemetry
     if: always()
     continue-on-error: true
