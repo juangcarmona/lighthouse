@@ -22,3 +22,5 @@ The decisions live beside this index in this section directory. This section is 
 | Store scoped agent memory in local SQLite | [ADR-0011](0011-store-scoped-agent-memory-in-local-sqlite.md) | SDLC memory provider and host persistence |
 
 The product model and completed Product Changes define product intent for application profiles, semantic initialization, authority adoption and SDLC behavior. Those artifacts are not ADRs. The arc42 sections describe the current realized structure and name remaining target behavior without treating it as implemented.
+
+Proposed decision: [ADR-0013: optional proxy egress boundary](0013-optional-proxy-egress-boundary.md), dated 2026-12-11. Its adapter is available for operator-selected trials; architecture acceptance and wider operational qualification remain separate.

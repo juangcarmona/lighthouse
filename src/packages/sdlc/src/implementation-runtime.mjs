@@ -9,6 +9,7 @@ import { startEnvironment, environmentArgs, environmentReceipt, redactEnvironmen
 import { executionLimits, resourceArgs, executionReceipt, executionFailure } from './execution-resources.mjs';
 import { fileURLToPath } from 'node:url';
 import { ownedDockerArgs, runOwnedDocker } from './execution-cleanup.mjs';
+import { selectExecutor } from './executor-profile.mjs';
 
 export async function writableTree(root) {
   await chmod(root, 0o777);
@@ -101,7 +102,9 @@ export async function runImplementationChecks({ config, request, changes, worksp
   }
   await mkdir(output, { recursive: true });
   await chmod(output, 0o777);
-  const runtime = await startEnvironment({ selected, image: config.image, commands: [['sh'], ...request.implementation.policy.checks], agent: false, name: `${name}-validation`, uid: config.uid, run: args => runOwnedDocker(config, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 30000 }) });
+  const executor = selectExecutor(config, request.implementation?.environment?.executorProfile);
+  const runtime = await startEnvironment({ selected, image: config.image, executor, identity: { runId: request.runId, sourceRevision: request.sourceRevision, workflowRunId: request.workflowRunId, attempt: request.attempt }, commands: [['sh'], ...request.implementation.policy.checks], agent: false, name: `${name}-validation`, uid: config.uid, run: args => runOwnedDocker(config, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 30000 }) });
+  if (runtime.executor) receipt.executor = runtime.executor;
   const originalRedact = redact;
   redact = text => originalRedact(redactEnvironmentLog(runtime, text));
   try {
@@ -113,6 +116,7 @@ export async function runImplementationChecks({ config, request, changes, worksp
       console.log(`Host check ${i + 1}: ${command.join(' ')}`);
       const checkStarted = Date.now(); telemetry?.emit('check.started', { callId: `check-${i + 1}`, status: 'running' });
       let log = '', pending = '', logTruncated = false;
+      runtime.verifyExecutor?.();
       const args = ownedDockerArgs(config, ['run', '--rm', '--init', '--name', `${name}-checks`, '--user', `${config.uid}:${config.uid}`, ...resourceArgs(limits), '--cap-drop', 'ALL', '--security-opt', 'no-new-privileges', '--read-only', '--tmpfs', '/tmp:rw,exec,size=2g,mode=1777', '--env', 'HOME=/tmp', '--env', 'CI=true', ...scratchArgs, '--env', 'PLAYWRIGHT_BROWSERS_PATH=/workspace/.cache/ms-playwright', ...environmentArgs(runtime), '--mount', `type=bind,src=${workspace},dst=/workspace`, '--mount', `type=bind,src=${harness},dst=/harness,readonly`, '--mount', `type=bind,src=${output},dst=/diagnostics`, '--workdir', '/workspace', '--entrypoint', 'sh', config.image, '-c', checkOutputCommand, 'lighthouse-check', `check-${i + 1}`, '--', ...command]);
       let reason = null;
       const exit = await new Promise(resolve => {

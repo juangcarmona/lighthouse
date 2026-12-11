@@ -1,5 +1,7 @@
 # Lighthouse delivery
 
+For optional network restrictions, see the [hardened executor](execution-environments.md#optional-hardened-executor). The operator selects exact destinations; a repository can require the profile without changing its provider or model.
+
 For optional worker command presentation, see [compact output and complete diagnostic recovery](compact-output.md). Operators explicitly select it in their private configuration; ordinary and trusted check output keeps its existing behavior.
 
 For original intent, source decisions and affected instruction evidence, see [change continuity](change-continuity.md). New implementation admissions require that assessment; unresolved guidance conflicts need their named owner before completion.
