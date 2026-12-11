@@ -1,0 +1,20 @@
+{
+  "commit": "e1c7d27eaa903e0b6f919792c6a6279835dafa70",
+  "workflowRunId": "48234519412",
+  "images": [
+    {
+      "sha256": "e7b79234a419304ae7d9fb1c4d7ed4a393881a3adf18d3fe7b2eb51c40141708",
+      "bytes": 41475
+    },
+    {
+      "sha256": "fb08090d9c0faba88ee27c8df981dbdb472216dee94d2b412c1c51b4d964b7d8",
+      "bytes": 104648
+    }
+  ],
+  "receiptSha256": "0d35023ab996a3e1096427f6e89e35c3937539205073ab552dcd07278829cebd",
+  "captureCount": 4,
+  "currentSdkModulesUnchanged": true,
+  "nativeWorkerQualified": false,
+  "deliveryAcceptanceProduced": false,
+  "historicalEpicReconciled": false
+}

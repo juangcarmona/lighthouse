@@ -1,0 +1,5 @@
+{
+  "schemaVersion": 1,
+  "phase": "evidence",
+  "message": "evidence[0] needs an id and a supported status\nevidence[1] needs an id and a supported status\nevidence[0] needs an id and a supported status\nevidence[1] needs an id and a supported status\nunresolved evidence prevents worker completion\nunresolved evidence prevents worker completion"
+}

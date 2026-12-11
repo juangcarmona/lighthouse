@@ -1,0 +1,54 @@
+[
+  {
+    "commit": "ba20a4c85122c210e669a40b01da0b6479637d8c",
+    "commitObject": "tree baf8fb8bbe3045cf54f96aebf34c9092e0bd93d4\nauthor Qualification <qualification@localhost> 1796950495 +0000\ncommitter Qualification <qualification@localhost> 1796950495 +0000\n\nSeed bounded published-worker qualification\n",
+    "tree": "baf8fb8bbe3045cf54f96aebf34c9092e0bd93d4",
+    "treeObjectBase64": "MTAwNjQ0IEFHRU5UUy5tZABy0s/k5f55qAEJ41pnwst8OF72ITEwMDY0NCBSRUFETUUubWQAvLsLpa3tBoyusFfBoqFcQ+SG0ZcxMDA2NDQgcGFja2FnZS5qc29uAD9K4a74y949Jk0a/JT7fMVhB3Km",
+    "files": [
+      {
+        "path": "AGENTS.md",
+        "mode": "100644",
+        "content": "# Qualification fixture\n\nRead the installed @juangcarmona/lighthouse-sdlc@0.33.0 guide at /harness/README.md and its change-continuity.md contract before reporting an instruction review. Candidate sources are tracked repository files; retain installed references as supporting evidence. This fixture has no application or product change.\n",
+        "gitBlob": "72d2cfe4e5fe79a80109e35a67c2cb7c385ef621"
+      },
+      {
+        "path": "README.md",
+        "mode": "100644",
+        "content": "# Installed instruction-review qualification\n\nThis isolated fixture exercises the published worker contract and runtime-reported model telemetry. It makes no product, delivery-acceptance, merge or deployment claim.\n",
+        "gitBlob": "bcbb0ba5aded068caeb057c1a2a15c43e486d197"
+      },
+      {
+        "path": "package.json",
+        "mode": "100644",
+        "content": "{\n  \"private\": true,\n  \"dependencies\": {\n    \"@juangcarmona/lighthouse-sdlc\": \"0.33.0\"\n  }\n}",
+        "gitBlob": "3f4ae1aef8cbde3d264d1afc94fb7cc5610772a6"
+      }
+    ]
+  },
+  {
+    "commit": "0378ec8ca651f108732f2014e2436c421b56c5f4",
+    "commitObject": "tree baf8fb8bbe3045cf54f96aebf34c9092e0bd93d4\nauthor Qualification <qualification@localhost> 1796950884 +0000\ncommitter Qualification <qualification@localhost> 1796950884 +0000\n\nSeed bounded published-worker qualification\n",
+    "tree": "baf8fb8bbe3045cf54f96aebf34c9092e0bd93d4",
+    "treeObjectBase64": "MTAwNjQ0IEFHRU5UUy5tZABy0s/k5f55qAEJ41pnwst8OF72ITEwMDY0NCBSRUFETUUubWQAvLsLpa3tBoyusFfBoqFcQ+SG0ZcxMDA2NDQgcGFja2FnZS5qc29uAD9K4a74y949Jk0a/JT7fMVhB3Km",
+    "files": [
+      {
+        "path": "AGENTS.md",
+        "mode": "100644",
+        "content": "# Qualification fixture\n\nRead the installed @juangcarmona/lighthouse-sdlc@0.33.0 guide at /harness/README.md and its change-continuity.md contract before reporting an instruction review. Candidate sources are tracked repository files; retain installed references as supporting evidence. This fixture has no application or product change.\n",
+        "gitBlob": "72d2cfe4e5fe79a80109e35a67c2cb7c385ef621"
+      },
+      {
+        "path": "README.md",
+        "mode": "100644",
+        "content": "# Installed instruction-review qualification\n\nThis isolated fixture exercises the published worker contract and runtime-reported model telemetry. It makes no product, delivery-acceptance, merge or deployment claim.\n",
+        "gitBlob": "bcbb0ba5aded068caeb057c1a2a15c43e486d197"
+      },
+      {
+        "path": "package.json",
+        "mode": "100644",
+        "content": "{\n  \"private\": true,\n  \"dependencies\": {\n    \"@juangcarmona/lighthouse-sdlc\": \"0.33.0\"\n  }\n}",
+        "gitBlob": "3f4ae1aef8cbde3d264d1afc94fb7cc5610772a6"
+      }
+    ]
+  }
+]

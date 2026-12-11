@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "result": {
+    "schemaVersion": 1,
+    "runId": "b7e632bbf18fc35f83caa03cfe522192dbae87f7337756c0ebf167b27a62d485",
+    "stage": "refine",
+    "gate": "ready",
+    "status": "passed",
+    "evidence": [],
+    "missingEvidence": [],
+    "unavailableChecks": [],
+    "pendingReview": [],
+    "nextAction": "Have the trusted host validate this envelope and record terminal completion; inspect the technical qualification without treating it as product, delivery, implementation or merge approval.",
+    "output": {
+      "instructionReview": {
+        "schemaVersion": 1,
+        "status": "reviewed",
+        "reason": "Bounded read-only review of the supplied fixture at source revision ba20a4c85122c210e669a40b01da0b6479637d8c, not an application refinement or deployed-process audit. Inspected /workspace/AGENTS.md, /workspace/README.md and the dependency pin in /workspace/package.json. /harness/package.json identifies @juangcarmona/lighthouse-sdlc@0.33.0, matching the fixture pin; no installed source Git revision or registry provenance is claimed. Candidate instructions agree with the installed inventory/evidence distinction and preserve separate approval authority. No stale, missing or conflicting applicable candidate guidance was found. The ordinary refinement estimate, product-model, router/branch/automation and deployment checks are outside this explicit qualification and are not represented as passed: this fixture contains no application, router or product change. The supplied host-specific contract requests instruction review at refine although the canonical continuity guide describes its implementation-completion trigger; this explicit bounded projection preserves the same review obligations and creates no new lifecycle authority. Inspected installed workflow and skill references are recorded below rather than listed as candidate sources. Validation, terminal gh-aw noop and any publication remain host duties; absence of safeoutputs or /tmp/gh-aw instructions is expected, not an unavailable product check. No telemetry execution, model identity, native runtime activation or host validation outcome is certified by reading package declarations.",
+        "sources": [
+          {
+            "path": "AGENTS.md",
+            "owner": "project",
+            "status": "current",
+            "evidence": "Inspected /workspace/AGENTS.md:3: it requires the installed 0.33.0 guide and continuity contract, limits candidate sources to tracked repository files, and declares no application/product change. Inspected @juangcarmona/lighthouse-sdlc@0.33.0 references /harness/README.md:5-23,98-104,126-142 and /harness/change-continuity.md:3-31; they require installed guidance inspection while keeping /harness and ignored dependencies outside sources. The continuity example's 0.30.1 is explicitly illustrative, not the fixture version. Inspected /harness/workflows/lighthouse-sdlc-refine.md:275-281 and /harness/workflows/shared/lighthouse-opencode.md:1-47 from the same package: envelope output, separate trusted publisher and host terminal signal agree with the supplied adapter contract; the shared workflow's OpenCode 2.1.0 declaration is not runtime execution proof. Inspected /harness/skills/refine/SKILL.md:1-29: its ordinary application-refinement requirements do not expand this explicit read-only qualification. Inspected /harness/skills/audience-guidance/SKILL.md:1-49 and /harness/skills/write-for-llms/SKILL.md:1-147 (skill version 0.1.2), both in SDLC 0.33.0; reviewed actors, scope, source inventory, obligations and approval boundaries against the supplied contract without rewriting guidance. No package installation, provider migration or application edit was performed."
+          },
+          {
+            "path": "README.md",
+            "owner": "project",
+            "status": "current",
+            "evidence": "Inspected /workspace/README.md:1-3: the isolated fixture qualifies a published worker contract and explicitly disclaims product, delivery-acceptance, merge and deployment claims. This is consistent with AGENTS.md and @juangcarmona/lighthouse-sdlc@0.33.0 /harness/change-continuity.md:29-31 and /harness/workflows/lighthouse-sdlc-refine.md:281. The README's mention of runtime telemetry is fixture scope, not evidence that telemetry was verified here. For effect.body, inspected /harness/skills/concise-results/SKILL.md:1-12, /harness/skills/audience-guidance/SKILL.md:1-49 and /harness/skills/write-like-human/SKILL.md:1-47 (skill version 0.1.2), all supplied by SDLC 0.33.0. Applied direct human-writing review and bidirectional evidence comparison: the two-sentence body states only the inspected qualification, names issue #770, retains the approval limitation and leaves validation to the host. No human-writing helper execution or external check is claimed."
+          }
+        ]
+      },
+      "visualEvidence": {
+        "schemaVersion": 1,
+        "status": "not-applicable",
+        "reason": "This read-only instruction contract qualification changes no product views or interactions and admits no visual capture requirement.",
+        "items": []
+      }
+    }
+  },
+  "effect": {
+    "type": "issue-comment",
+    "body": "The read-only instruction-contract qualification for juangcarmona/lighthouse#770 found the fixture guidance consistent with the installed Lighthouse SDLC 0.33.0 contract. The trusted host must validate the envelope and record completion; this result grants no product, delivery, implementation or merge approval, and this local runner sends no comment."
+  }
+}

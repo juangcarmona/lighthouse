@@ -1,0 +1,12 @@
+{
+  "baseImage": "sha256:fb2d4efd0fc88e8d8a3527b91d4c3f616cf2bcb961e7254d4f8b4a0e733f189e",
+  "qualificationImage": "sha256:5d2f80b1bfd241c56a7aa6cdfad3f110c657a0acd51fdc66c70fc1076acc0ff0",
+  "basePolicySha256": "e73241ffff4cd55e8152a3ae9909f96994d66eaa6b42f76d1a7e242ec6552d49",
+  "qualificationPolicySha256": "b9476917a8e372de53120b1b7aeacc0fc8e89234a5794820c3cb0483953cec9e",
+  "onlyChanges": {
+    "agents.build.steps": 50,
+    "agents.plan.steps": 50
+  },
+  "globalPermissionsAndPoliciesUnchanged": true,
+  "documentation": "https://opencode.ai/docs/agents/#steps"
+}

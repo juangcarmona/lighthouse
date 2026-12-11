@@ -1,0 +1,396 @@
+{
+  "repository": "juangcarmona/lighthouse-published-consumer-20261104",
+  "repositoryId": 1446259521,
+  "issue": 85,
+  "runs": [
+    {
+      "id": 48686931349,
+      "run_attempt": 1,
+      "head_sha": "12e0940d0e99e0c9cb3dca65d76476961bffbe72",
+      "event": "workflow_dispatch",
+      "conclusion": "success",
+      "html_url": "https://github.com/juangcarmona/lighthouse-published-consumer-20261104/actions/runs/48686931349",
+      "jobs": [
+        {
+          "name": "route",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success"
+            },
+            {
+              "name": "Select Node for the published harness",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install the published Lighthouse harness",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@v5",
+              "conclusion": "success"
+            },
+            {
+              "name": "Route the authorized event",
+              "conclusion": "success"
+            },
+            {
+              "name": "Observe workflow telemetry",
+              "conclusion": "success"
+            },
+            {
+              "name": "Preserve workflow telemetry",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@v5",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Select Node for the published harness",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "name": "pr-state",
+          "conclusion": "skipped",
+          "steps": []
+        },
+        {
+          "name": "client-control",
+          "conclusion": "skipped",
+          "steps": []
+        },
+        {
+          "name": "epic-triage",
+          "conclusion": "skipped",
+          "steps": []
+        },
+        {
+          "name": "\ud83d\udce5 Dispatch selected stage",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success"
+            },
+            {
+              "name": "Select Node for the published harness",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install the published Lighthouse harness",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@v5",
+              "conclusion": "success"
+            },
+            {
+              "name": "Record the authorized request",
+              "conclusion": "success"
+            },
+            {
+              "name": "Preserve the request before dispatch",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Dispatch the independent stage",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Observe workflow telemetry",
+              "conclusion": "success"
+            },
+            {
+              "name": "Preserve workflow telemetry",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@v5",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Select Node for the published harness",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 48687167761,
+      "run_attempt": 1,
+      "head_sha": "12e0940d0e99e0c9cb3dca65d76476961bffbe72",
+      "event": "workflow_dispatch",
+      "conclusion": "success",
+      "html_url": "https://github.com/juangcarmona/lighthouse-published-consumer-20261104/actions/runs/48687167761",
+      "jobs": [
+        {
+          "name": "route",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success"
+            },
+            {
+              "name": "Select Node for the published harness",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install the published Lighthouse harness",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@v5",
+              "conclusion": "success"
+            },
+            {
+              "name": "Route the authorized event",
+              "conclusion": "success"
+            },
+            {
+              "name": "Observe workflow telemetry",
+              "conclusion": "success"
+            },
+            {
+              "name": "Preserve workflow telemetry",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@v5",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Select Node for the published harness",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "name": "pr-state",
+          "conclusion": "skipped",
+          "steps": []
+        },
+        {
+          "name": "client-control",
+          "conclusion": "skipped",
+          "steps": []
+        },
+        {
+          "name": "epic-triage",
+          "conclusion": "skipped",
+          "steps": []
+        },
+        {
+          "name": "\ud83d\udce5 Dispatch selected stage",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success"
+            },
+            {
+              "name": "Select Node for the published harness",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install the published Lighthouse harness",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@v5",
+              "conclusion": "success"
+            },
+            {
+              "name": "Record the authorized request",
+              "conclusion": "success"
+            },
+            {
+              "name": "Preserve the request before dispatch",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Dispatch the independent stage",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Observe workflow telemetry",
+              "conclusion": "success"
+            },
+            {
+              "name": "Preserve workflow telemetry",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@v5",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Select Node for the published harness",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 48686931349,
+      "run_attempt": 2,
+      "head_sha": "12e0940d0e99e0c9cb3dca65d76476961bffbe72",
+      "event": "workflow_dispatch",
+      "conclusion": "success",
+      "html_url": "https://github.com/juangcarmona/lighthouse-published-consumer-20261104/actions/runs/48686931349",
+      "jobs": [
+        {
+          "name": "route",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success"
+            },
+            {
+              "name": "Select Node for the published harness",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install the published Lighthouse harness",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@v5",
+              "conclusion": "success"
+            },
+            {
+              "name": "Route the authorized event",
+              "conclusion": "success"
+            },
+            {
+              "name": "Observe workflow telemetry",
+              "conclusion": "success"
+            },
+            {
+              "name": "Preserve workflow telemetry",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@v5",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Select Node for the published harness",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "name": "client-control",
+          "conclusion": "skipped",
+          "steps": []
+        },
+        {
+          "name": "epic-triage",
+          "conclusion": "skipped",
+          "steps": []
+        },
+        {
+          "name": "pr-state",
+          "conclusion": "skipped",
+          "steps": []
+        },
+        {
+          "name": "\ud83d\udce5 Dispatch selected stage",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success"
+            },
+            {
+              "name": "Select Node for the published harness",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install the published Lighthouse harness",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@v5",
+              "conclusion": "success"
+            },
+            {
+              "name": "Record the authorized request",
+              "conclusion": "success"
+            },
+            {
+              "name": "Preserve the request before dispatch",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Dispatch the independent stage",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Observe workflow telemetry",
+              "conclusion": "success"
+            },
+            {
+              "name": "Preserve workflow telemetry",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@v5",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Select Node for the published harness",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "handoffs": [
+    {
+      "url": "https://github.com/juangcarmona/lighthouse-published-consumer-20261104/issues/85#issuecomment-7606031067",
+      "body": "## Blocked \u00b7 implement\n\nImplementation paused by future label. This attempt dispatched no worker and published no candidate.\n\nYour next action:\nOwner: remove the future label when ready, then request implement again unless an implement label is already pending.\n\nWhat happens next:\nRemoving future resumes only a pending implement label; otherwise a new explicit request is required. This notice does not authorize merge.\n\n<details><summary>Execution details</summary>\n\n[Routing execution](https://github.com/juangcarmona/lighthouse-published-consumer-20261104/actions/runs/48686931349)\n</details>\n\n<!-- lighthouse-routing:5c23edfa9b751410f7cc255082713ac085eb02e88dbfe10c5c7a086b0ed6d07f -->"
+    },
+    {
+      "url": "https://github.com/juangcarmona/lighthouse-published-consumer-20261104/issues/85#issuecomment-7606063597",
+      "body": "## Blocked \u00b7 implement\n\nImplementation paused by future label. This attempt dispatched no worker and published no candidate.\n\nYour next action:\nOwner: remove the future label when ready, then request implement again unless an implement label is already pending.\n\nWhat happens next:\nRemoving future resumes only a pending implement label; otherwise a new explicit request is required. This notice does not authorize merge.\n\n<details><summary>Execution details</summary>\n\n[Routing execution](https://github.com/juangcarmona/lighthouse-published-consumer-20261104/actions/runs/48687167761)\n</details>\n\n<!-- lighthouse-routing:3767324ff310f69c956b0208dd380f578285e3555b9014fde9eca8ef59cdb7c4 -->"
+    }
+  ],
+  "sameRunReplayAddedHandoff": false,
+  "distinctRequestHandoffs": 2,
+  "futurePreserved": true,
+  "openCandidatePullRequests": 0
+}

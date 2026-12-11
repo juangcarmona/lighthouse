@@ -1,0 +1,19 @@
+{
+  "expectedOutcome": "rejected-before-model",
+  "actualFailure": {
+    "phase": "preflight",
+    "message": "Required verification input is absent before model execution: src/required-checker.mjs. Repair the adopter policy or admit its creation with an exact correction reason and write scope before requesting implementation again.",
+    "code": "adopter-prerequisite"
+  },
+  "modelSteps": 0,
+  "cleanup": "clean",
+  "package": {
+    "name": "@juangcarmona/lighthouse-sdlc",
+    "version": "0.33.0"
+  },
+  "distribution": {
+    "type": "package",
+    "integrity": "sha512-6PEI6xPO6yULANk8YMs5F4NtGfrjILVD+A/opXPTU9Hq24AUThEtwJYSZ6IEK3IT79vtCNf3QeJWXrnFPngfTg=="
+  },
+  "sourceRevision": "ba20a4c85122c210e669a40b01da0b6479637d8c"
+}
