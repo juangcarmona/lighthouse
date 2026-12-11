@@ -17,12 +17,11 @@ jobs:
       pull-requests: read
       actions: read
     steps:
-      - name: Select Node for the published harness
-        uses: actions/setup-node@v5
+      - uses: actions/checkout@v5
         with:
-          node-version: 24
-      - name: Install the published Lighthouse harness
-        run: npm install --prefix .lighthouse-harness --ignore-scripts --no-audit --no-fund --package-lock=true --save-exact @juangcarmona/lighthouse-sdlc@0.31.0
+          repository: juangcarmona/lighthouse
+          ref: 2154ba8f72ef8fbe9352c9d0a11353471829114c
+          persist-credentials: false
       - uses: actions/setup-node@v5
         with:
           node-version: 24
@@ -30,7 +29,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           LIGHTHOUSE_DECISION_COMMENT: ${{ inputs.decision_comment }}
-        run: node .lighthouse-harness/node_modules/@juangcarmona/lighthouse-sdlc/src/sdlc.mjs delivery-acceptance produce --output receipt.json
+        run: node src/packages/sdlc/src/sdlc.mjs delivery-acceptance produce --output receipt.json
       - uses: actions/upload-artifact@v7
         with:
           name: lighthouse-delivery-acceptance-${{ inputs.decision_comment }}-${{ github.run_attempt }}

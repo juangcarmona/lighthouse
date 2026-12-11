@@ -6,7 +6,7 @@
   "ownerId": 2834629,
   "producer": {
     "workflow": ".github/workflows/lighthouse-delivery-acceptance.yml",
-    "workflowBlob": "ee61702ab302bbf76342658edd2cf02cecd315b0",
+    "workflowBlob": "269106d45760792e13f10f152639a607786f4fcc",
     "operator": "repository-owner"
   }
 }

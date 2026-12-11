@@ -53,19 +53,18 @@ jobs:
       LIGHTHOUSE_REPORT_INDEX_ISSUE: ${{ vars.LIGHTHOUSE_REPORT_INDEX_ISSUE }}
       LIGHTHOUSE_HOUSEKEEPING_REPOSITORY: ${{ vars.LIGHTHOUSE_HOUSEKEEPING_REPOSITORY }}
     steps:
-      - name: Select Node for the published harness
-        uses: actions/setup-node@v5
+      - uses: actions/checkout@v5
         with:
-          node-version: 24
-      - name: Install the published Lighthouse harness
-        run: npm install --prefix .lighthouse-harness --ignore-scripts --no-audit --no-fund --package-lock=true --save-exact @juangcarmona/lighthouse-sdlc@0.31.0
+          repository: juangcarmona/lighthouse
+          ref: 2154ba8f72ef8fbe9352c9d0a11353471829114c
+          persist-credentials: false
       - uses: actions/setup-node@v5
         with:
           node-version: 24
       - name: Inspect daily repository coverage and update the existing index
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node .lighthouse-harness/node_modules/@juangcarmona/lighthouse-sdlc/src/worker-maintenance.mjs housekeeping
+        run: node src/packages/sdlc/src/worker-maintenance.mjs housekeeping
       - name: Preserve actual daily scan evidence
         if: always()
         uses: actions/upload-artifact@v7
@@ -84,19 +83,18 @@ jobs:
     outputs:
       issues: ${{ steps.scan.outputs.issues }}
     steps:
-      - name: Select Node for the published harness
-        uses: actions/setup-node@v5
+      - uses: actions/checkout@v5
         with:
-          node-version: 24
-      - name: Install the published Lighthouse harness
-        run: npm install --prefix .lighthouse-harness --ignore-scripts --no-audit --no-fund --package-lock=true --save-exact @juangcarmona/lighthouse-sdlc@0.31.0
+          repository: juangcarmona/lighthouse
+          ref: 2154ba8f72ef8fbe9352c9d0a11353471829114c
+          persist-credentials: false
       - uses: actions/setup-node@v5
         with:
           node-version: 24
       - id: scan
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node .lighthouse-harness/node_modules/@juangcarmona/lighthouse-sdlc/src/worker-maintenance.mjs scan
+        run: node src/packages/sdlc/src/worker-maintenance.mjs scan
       - name: Preserve completion wake
         if: always() && (github.event_name == 'workflow_run' || inputs.completed_run != '')
         uses: actions/upload-artifact@v7
@@ -110,7 +108,7 @@ jobs:
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node .lighthouse-harness/node_modules/@juangcarmona/lighthouse-sdlc/src/telemetry-workflow.mjs
+        run: node src/packages/sdlc/src/telemetry-workflow.mjs
       - name: Preserve workflow telemetry
         if: always()
         continue-on-error: true
@@ -141,19 +139,18 @@ jobs:
     env:
       LIGHTHOUSE_ISSUE: ${{ matrix.issue }}
     steps:
-      - name: Select Node for the published harness
-        uses: actions/setup-node@v5
+      - uses: actions/checkout@v5
         with:
-          node-version: 24
-      - name: Install the published Lighthouse harness
-        run: npm install --prefix .lighthouse-harness --ignore-scripts --no-audit --no-fund --package-lock=true --save-exact @juangcarmona/lighthouse-sdlc@0.31.0
+          repository: juangcarmona/lighthouse
+          ref: 2154ba8f72ef8fbe9352c9d0a11353471829114c
+          persist-credentials: false
       - uses: actions/setup-node@v5
         with:
           node-version: 24
       - name: Observe workers without changing issue state
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node .lighthouse-harness/node_modules/@juangcarmona/lighthouse-sdlc/src/worker-maintenance.mjs observe
+        run: node src/packages/sdlc/src/worker-maintenance.mjs observe
       - name: Preserve observations
         if: always()
         uses: actions/upload-artifact@v7
@@ -167,7 +164,7 @@ jobs:
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node .lighthouse-harness/node_modules/@juangcarmona/lighthouse-sdlc/src/telemetry-workflow.mjs
+        run: node src/packages/sdlc/src/telemetry-workflow.mjs
       - name: Preserve workflow telemetry
         if: always()
         continue-on-error: true
@@ -202,12 +199,11 @@ jobs:
     env:
       LIGHTHOUSE_ISSUE: ${{ matrix.issue }}
     steps:
-      - name: Select Node for the published harness
-        uses: actions/setup-node@v5
+      - uses: actions/checkout@v5
         with:
-          node-version: 24
-      - name: Install the published Lighthouse harness
-        run: npm install --prefix .lighthouse-harness --ignore-scripts --no-audit --no-fund --package-lock=true --save-exact @juangcarmona/lighthouse-sdlc@0.31.0
+          repository: juangcarmona/lighthouse
+          ref: 2154ba8f72ef8fbe9352c9d0a11353471829114c
+          persist-credentials: false
       - uses: actions/setup-node@v5
         with:
           node-version: 24
@@ -217,7 +213,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           LIGHTHOUSE_CI_APP_CLIENT_ID: ${{ vars.LIGHTHOUSE_CI_APP_CLIENT_ID }}
           LIGHTHOUSE_CI_APP_PRIVATE_KEY: ${{ secrets.LIGHTHOUSE_CI_APP_PRIVATE_KEY }}
-        run: node .lighthouse-harness/node_modules/@juangcarmona/lighthouse-sdlc/src/worker-maintenance.mjs prepare
+        run: node src/packages/sdlc/src/worker-maintenance.mjs prepare
       - name: Preserve request before dispatch
         if: steps.request.outputs.send == 'true'
         uses: actions/upload-artifact@v7
@@ -231,7 +227,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           LIGHTHOUSE_DISPATCH_COMMENT: ${{ steps.request.outputs.comment }}
-        run: node .lighthouse-harness/node_modules/@juangcarmona/lighthouse-sdlc/src/worker-maintenance.mjs send
+        run: node src/packages/sdlc/src/worker-maintenance.mjs send
       - name: Preserve verification recovery evidence
         if: always()
         uses: actions/upload-artifact@v7
@@ -245,7 +241,7 @@ jobs:
       - name: Resume the recovered completion through the router
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node .lighthouse-harness/node_modules/@juangcarmona/lighthouse-sdlc/src/worker-maintenance.mjs signal-completion
+        run: node src/packages/sdlc/src/worker-maintenance.mjs signal-completion
       - name: Preserve observations
         if: always()
         uses: actions/upload-artifact@v7
@@ -259,7 +255,7 @@ jobs:
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node .lighthouse-harness/node_modules/@juangcarmona/lighthouse-sdlc/src/telemetry-workflow.mjs
+        run: node src/packages/sdlc/src/telemetry-workflow.mjs
       - name: Preserve workflow telemetry
         if: always()
         continue-on-error: true
@@ -288,12 +284,11 @@ jobs:
       LIGHTHOUSE_REPORT_INDEX_ISSUE: ${{ vars.LIGHTHOUSE_REPORT_INDEX_ISSUE }}
       LIGHTHOUSE_OBSERVED_ISSUES: ${{ needs.scan.outputs.issues }}
     steps:
-      - name: Select Node for the published harness
-        uses: actions/setup-node@v5
+      - uses: actions/checkout@v5
         with:
-          node-version: 24
-      - name: Install the published Lighthouse harness
-        run: npm install --prefix .lighthouse-harness --ignore-scripts --no-audit --no-fund --package-lock=true --save-exact @juangcarmona/lighthouse-sdlc@0.31.0
+          repository: juangcarmona/lighthouse
+          ref: 2154ba8f72ef8fbe9352c9d0a11353471829114c
+          persist-credentials: false
       - uses: actions/setup-node@v5
         with:
           node-version: 24
@@ -304,13 +299,13 @@ jobs:
       - name: Reconcile and update worker error reports
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node .lighthouse-harness/node_modules/@juangcarmona/lighthouse-sdlc/src/worker-maintenance.mjs report
+        run: node src/packages/sdlc/src/worker-maintenance.mjs report
       - name: Observe workflow telemetry
         if: always()
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node .lighthouse-harness/node_modules/@juangcarmona/lighthouse-sdlc/src/telemetry-workflow.mjs
+        run: node src/packages/sdlc/src/telemetry-workflow.mjs
       - name: Preserve workflow telemetry
         if: always()
         continue-on-error: true
@@ -339,12 +334,11 @@ jobs:
       LIGHTHOUSE_REPORT_INDEX_ISSUE: ${{ vars.LIGHTHOUSE_REPORT_INDEX_ISSUE }}
       LIGHTHOUSE_OBSERVED_ISSUES: ${{ needs.scan.outputs.issues }}
     steps:
-      - name: Select Node for the published harness
-        uses: actions/setup-node@v5
+      - uses: actions/checkout@v5
         with:
-          node-version: 24
-      - name: Install the published Lighthouse harness
-        run: npm install --prefix .lighthouse-harness --ignore-scripts --no-audit --no-fund --package-lock=true --save-exact @juangcarmona/lighthouse-sdlc@0.31.0
+          repository: juangcarmona/lighthouse
+          ref: 2154ba8f72ef8fbe9352c9d0a11353471829114c
+          persist-credentials: false
       - uses: actions/setup-node@v5
         with:
           node-version: 24
@@ -355,13 +349,13 @@ jobs:
       - name: Reconcile and update worker error reports
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node .lighthouse-harness/node_modules/@juangcarmona/lighthouse-sdlc/src/worker-maintenance.mjs report
+        run: node src/packages/sdlc/src/worker-maintenance.mjs report
       - name: Observe workflow telemetry
         if: always()
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node .lighthouse-harness/node_modules/@juangcarmona/lighthouse-sdlc/src/telemetry-workflow.mjs
+        run: node src/packages/sdlc/src/telemetry-workflow.mjs
       - name: Preserve workflow telemetry
         if: always()
         continue-on-error: true
