@@ -36,6 +36,30 @@ The trusted host probes the selected image without source or credential mounts o
 
 The agent and independent checks use different containers, networks and database credentials. Validation starts with an empty database, not the agent's changes. The host removes containers, anonymous volumes and networks after each phase. Validation has no provider authentication volume or GitHub credentials. Neither workload receives the host Docker socket. Public package downloads remain available; these bridge networks are not an egress firewall. This does not change the existing single-trusted-host security model.
 
+## Optional hardened executor
+
+The operator can select `executor` in the engine configuration. Existing configurations retain the baseline above. The hardened profile requires Docker Engine 28 or newer with bridge gateway mode `isolated`, and Node 24.5 or newer in the pinned workload image. Select the same provider and model as before; this profile changes network access, not model selection.
+
+```json
+{
+  "executor": {
+    "profile": "hardened",
+    "allowedHosts": ["api.openai.com", "registry.npmjs.org"],
+    "canary": { "url": "https://api.openai.com/v1/models", "status": 401 }
+  }
+}
+```
+
+Use the exact provider, authentication and package hosts needed by your image; wildcard names and IP literals are unsupported. The canary must be an allowed HTTPS URL without embedded credentials or a query string. Its expected unauthenticated status checks reachability without passing provider credentials to a probe. Provider endpoints vary by authentication route; the example is not a universal provider configuration. Add redirects' destination hosts explicitly when needed.
+
+Each agent and validation phase creates a separate internal bridge with an isolated gateway, an outbound proxy container and a private proxy egress network. No ports are published. Workloads receive proxy variables for HTTP clients and Node, and cannot use external DNS directly. The proxy accepts HTTP on port 80 and HTTPS CONNECT on port 443 for exact allowed hosts. It resolves IPv4 addresses, rejects private, link-local, metadata and reserved ranges, and connects to the checked address without a second DNS lookup. IPv6 proxy destinations are unsupported. Clients that ignore proxy settings fail instead of gaining direct egress. Localhost and the phase's disposable PostgreSQL remain directly accessible.
+
+Provider authentication remains inside the agent container. The proxy and independent checks receive no provider authentication volume, source checkout credentials or Docker socket. This profile restricts destinations; it does not isolate provider credentials from the agent or prevent data being sent to an allowed host. The operator owns the Docker daemon and host policy. The profile does not claim gh-aw firewall inheritance or isolation from a privileged host operator.
+
+Before each phase, a credential-free probe checks the allowed canary and explicit proxy rejections for unlisted public, private and metadata destinations. Timeouts and unavailable infrastructure remain `unverified`; a failed or unverified control stops execution. `runtime.json.executor` and `checks.json.executor` bind results to the image, policy digest, run/attempt and actual network and proxy IDs. Network and proxy availability are rechecked before agent startup and each independent command. Existing owned-resource journals handle interruption and cleanup for both networks and the proxy.
+
+An adopter can add `"executorProfile": "hardened"` to its existing `.lighthouse/environment.json` declaration. That requirement stops admission when the operator has not configured the profile, and validation rejects absent, stale or failed hardened receipts. The repository declaration cannot choose hosts, credentials, mounts or executables. To roll back, stop new admissions, finish or reconcile owned resources, and explicitly remove the operator selection and any repository requirement. A failed hardened request never falls back automatically.
+
 Each admitted validation command has its own ten-minute execution limit; environment preparation and earlier successful commands do not consume later command windows. The installed workflow retains its overall job timeout. Cancellation, failed or unknown command completion still stops subsequent checks and publication.
 
 NuGet packages and .NET CLI state use writable temporary directories rather than the engine's read-only home. Each independent command has fresh temporary storage: combine restore and test in the consumer's verification command instead of assuming a prior command's NuGet cache survives.

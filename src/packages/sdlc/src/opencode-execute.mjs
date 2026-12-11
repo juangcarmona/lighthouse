@@ -17,6 +17,7 @@ import { candidateOrigin, prepareImplementationWorkspace, copyEvidence, runImple
 import { validateStageEnvelope } from './host-contract.mjs';
 import { formatOpenCodeEvent, progressText, boundedEventLines } from './opencode-progress.mjs';
 import { selectEnvironment, startEnvironment, environmentArgs, environmentReceipt, redactEnvironmentLog } from './execution-environment.mjs';
+import { selectExecutor } from './executor-profile.mjs';
 import { resolveModelProfile, modelExecutionReceipt } from './model-profiles.mjs';
 import { executionLimits, executionBudget, resourceArgs, imageCommand, executionReceipt, executionFailure, executionTokenLimit, tokenMeter } from './execution-resources.mjs';
 import { commandProgress } from './command-progress.mjs';
@@ -187,6 +188,7 @@ async function main() {
   catch (error) { if (error.code !== 'ENOENT') throw error; }
   const modelSelection = resolveModelProfile({ project: projectModels, operator: config, worker: env.LIGHTHOUSE_WORKER ?? request.stage, ...(request.modelSelection ? { executionSelection: request.modelSelection } : {}), ...(env.LIGHTHOUSE_MODEL_PROFILE ? { profile: env.LIGHTHOUSE_MODEL_PROFILE } : {}) });
   const selected = implementing ? selectEnvironment(config, request.implementation?.environment) : null;
+  const executor = selectExecutor(config, request.implementation?.environment?.executorProfile);
   if (implementing) {
     if (selected) config.implementationImage = selected.image;
     if (!/^sha256:[a-f0-9]{64}$/.test(config.implementationImage ?? '')) throw Error('Operator must provision and pin an implementation image');
@@ -232,7 +234,8 @@ async function main() {
     await mkdir(source); await mkdir(output); await chmod(output, 0o777);
     name = `${config.resourceOwner.prefix}-engine`;
     await recordPhase('running');
-    runtime = await startEnvironment({ selected, image: config.image, commands: implementing ? [['git'], ['sh'], ...(request.implementation.policy.checks ?? [])] : [], name: `${name}-agent`, uid: config.uid, run: args => runOwnedDocker(config, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 30000 }) });
+    runtime = await startEnvironment({ selected, image: config.image, executor, identity: { runId: request.runId, sourceRevision: request.sourceRevision, workflowRunId: String(env.GITHUB_RUN_ID), attempt: Number(env.GITHUB_RUN_ATTEMPT) }, commands: implementing ? [['git'], ['sh'], ...(request.implementation.policy.checks ?? [])] : [], name: `${name}-agent`, uid: config.uid, run: args => runOwnedDocker(config, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 30000 }) });
+    if (runtime.executor) { runtimeReceipt.executor = runtime.executor; runtimeReceipt.isolation = 'Docker isolated internal network; exact-host HTTP/HTTPS proxy; provider authentication remains in-container'; }
     if (cancelled || !checkController()) throw Error('Execution cancelled before agent startup');
     console.log('Engine slot acquired; preparing isolated source');
     await snapshotSource(env.GITHUB_WORKSPACE, source);
@@ -325,6 +328,7 @@ async function main() {
     nativeCollect = () => { collectEvents(); collectResources(); };
     nativeTimer = setInterval(nativeCollect, 1000);
     phase = 'execution'; await recordPhase('running');
+    runtime.verifyExecutor?.();
     const args = ownedDockerArgs(config, ['run', '--rm', '--init', '--name', name, '--user', `${config.uid}:${config.uid}`, ...resourceArgs(limits), '--cap-drop', 'ALL', '--security-opt', 'no-new-privileges', '--read-only',
       '--tmpfs', '/tmp:rw,exec,size=2g,mode=1777', '--tmpfs', `/home/engine/.cache:rw,size=1g,uid=${config.uid},gid=${config.uid}`, '--tmpfs', `/home/engine/.config:rw,size=16m,uid=${config.uid},gid=${config.uid}`, '--tmpfs', `/home/engine/.local/state:rw,size=64m,uid=${config.uid},gid=${config.uid}`,
       '--mount', `type=bind,src=${source},dst=/workspace${implementing ? '' : ',readonly'}`, '--mount', `type=bind,src=${output},dst=/output`, '--mount', `type=bind,src=${context},dst=/input/context.json,readonly`, '--mount', `type=bind,src=${prompt},dst=/input/prompt.txt,readonly`, '--mount', `type=bind,src=${harness},dst=/harness,readonly`,
@@ -495,6 +499,7 @@ async function main() {
     outcome = envelope.result.status;
     telemetry.emit('execution.result', { status: outcome, reasonCode: outcome === 'blocked' ? envelope.result.pendingReview.length ? 'pending-review' : 'missing-evidence' : 'validated-result' });
   } catch (error) {
+    if (error.executorReceipt) runtimeReceipt.executor = error.executorReceipt;
     progress?.poll();
     runtimeReceipt.lastCommand = progress?.last ?? null;
     error.phase = phase;

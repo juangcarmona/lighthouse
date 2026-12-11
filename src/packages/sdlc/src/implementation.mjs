@@ -176,6 +176,11 @@ export function validateCheckReceipt(receipt, request, changes) {
   if (request.implementation.environment) {
     const declaration = validateEnvironment(request.implementation.environment);
     if (!/^sha256:[a-f0-9]{64}$/.test(receipt.image ?? '') || receipt.environment?.image !== receipt.image || receipt.environment?.profile !== declaration.profile || !Array.isArray(receipt.environment.services) || receipt.environment.services.length !== declaration.services.length || receipt.environment.services.some(s => s.type !== 'postgresql' || !/^sha256:[a-f0-9]{64}$/.test(s.image ?? ''))) throw Error('Implementation environment receipt mismatch');
+    if (declaration.executorProfile === 'hardened') {
+      const executor = receipt.executor;
+      const probes = ['allowed', 'denied-public', 'denied-private', 'denied-metadata'];
+      if (executor?.profile !== 'hardened' || executor.status !== 'passed' || executor.phase !== 'validation' || executor.image !== receipt.image || executor.identity?.runId !== request.runId || executor.identity?.sourceRevision !== request.sourceRevision || executor.identity?.workflowRunId !== request.workflowRunId || executor.identity?.attempt !== request.attempt || !['networkId', 'proxyId', 'policyDigest'].every(key => /^[a-f0-9]{64}$/.test(executor[key] ?? '')) || !Array.isArray(executor.probes) || executor.probes.length !== probes.length || executor.probes.some((probe, index) => probe.id !== probes[index] || probe.status !== 'passed')) throw Error('Required hardened executor receipt mismatch');
+    }
   }
   return receipt.serviceCleanup !== false && receipt.checks.every(c => c.exitCode === 0);
 }
