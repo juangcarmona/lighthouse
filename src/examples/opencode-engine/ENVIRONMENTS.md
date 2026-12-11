@@ -4,7 +4,7 @@ This opt-in profile extends the [single-host setup](README.md); it does not repl
 
 ## Build and install
 
-1. Obtain OpenCode 2.1.0 through its supported distribution and independently verify its checksum. Select digest-qualified Linux amd64 images for `node:24-bookworm-slim`, a stable .NET SDK compatible with 10.0.112/`latestPatch` (10.0.115 is separately qualified), and `postgres:17-bookworm`. SDKs from 10.0.112 through 10.0.199 are compatible; a later feature band alone is not. The builder installs pinned `Aspire.Cli` 13.6.5 from the public NuGet feed and extracts its embedded bundle. The PostgreSQL recipe expects the Debian image's postgres UID/GID 999. Do not use the Alpine variant. Resolve reviewed registry manifest digests on the operator machine; record them rather than substituting mutable tags.
+1. Obtain OpenCode 2.1.0 through its supported distribution and independently verify its checksum. Select digest-qualified Linux amd64 images for `node:24-bookworm-slim`, a stable .NET SDK compatible with 10.0.116/`latestPatch`, and `postgres:17-bookworm`. SDKs from 10.0.116 through 10.0.199 are compatible; a later feature band alone is not. The builder installs pinned `Aspire.Cli` 13.6.5 from the public NuGet feed and extracts its embedded bundle. The PostgreSQL recipe expects the Debian image's postgres UID/GID 999. Do not use the Alpine variant. Resolve reviewed registry manifest digests on the operator machine; record them rather than substituting mutable tags.
 2. Create an operator-owned `build-inputs.json` with the following structure. Placeholders are deliberately not usable digests. Keep this lock and build receipts with deployment records, not credentials.
 
    ```json

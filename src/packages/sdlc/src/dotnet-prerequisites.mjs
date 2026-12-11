@@ -4,12 +4,12 @@ import { execFileSync } from 'node:child_process';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const sdkRequirement = '.NET SDK 10.0.112/latestPatch';
+export const sdkRequirement = '.NET SDK 10.0.116/latestPatch';
 export const aspireVersion = '13.6.5';
 export function compatibleSdk(list) {
   return list.split(/\r?\n/).some(line => {
     const match = /^10\.0\.(1\d{2}) \[[^\r\n]+\]$/.exec(line.trim());
-    return match && Number(match[1]) >= 112;
+    return match && Number(match[1]) >= 116;
   });
 }
 export const compatibleAspire = version => /^13\.6\.5(?:\+[^\s]+)?$/.test(version.trim());

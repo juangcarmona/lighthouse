@@ -4,6 +4,8 @@
 
 ### Patch Changes
 
+- Require the patched .NET SDK 10.0.116 baseline and pin Microsoft.Bcl.Cryptography 10.0.16 in the example and packaged starter, resolving GHSA-jhxf-6qff-p2jg without suppressing NuGet audit.
+
 - Updated dependencies [1b7cdf7]
   - @juangcarmona/lighthouse-sdlc@0.34.0
 
