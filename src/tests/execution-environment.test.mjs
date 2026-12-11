@@ -19,7 +19,7 @@ function fixture(fail = () => false) {
     if (fail(args)) throw Error('private Docker diagnostic');
     if (args.includes('node')) return 'v24.13.0\n';
     if (args.includes('opencode')) return 'opencode v2.1.0\n';
-    if (args.includes('dotnet')) return '10.0.115 [/usr/share/dotnet/sdk]\n';
+    if (args.includes('dotnet')) return '10.0.116 [/usr/share/dotnet/sdk]\n';
     if (args.includes('aspire')) return '13.6.5+reviewed-build\n';
     if (args.includes('postgres')) return 'postgres (PostgreSQL) 17.7\n';
     return 'ok\n';
@@ -97,7 +97,7 @@ test('legacy images preflight declared executables without source or credentials
   assert.ok(!missing.calls.some(args => args.includes('-d')));
 });
 test('incompatible tool versions stop preflight before service provisioning', async () => {
-  for (const [tool, version, requirement] of [['node', 'v22.0.0', 'Node.js 24'], ['opencode', 'opencode v2.0.0', 'OpenCode 2.1.0'], ['dotnet', '10.0.101 [/usr/share/dotnet/sdk]', '.NET SDK 10.0.112/latestPatch'], ['aspire', '13.6.4', 'Aspire CLI 13.6.5']]) {
+  for (const [tool, version, requirement] of [['node', 'v22.0.0', 'Node.js 24'], ['opencode', 'opencode v2.0.0', 'OpenCode 2.1.0'], ['dotnet', '10.0.101 [/usr/share/dotnet/sdk]', '.NET SDK 10.0.116/latestPatch'], ['aspire', '13.6.4', 'Aspire CLI 13.6.5']]) {
     const f = fixture();
     const run = args => {
       const result = f.run(args);
@@ -165,19 +165,19 @@ test('image build inputs are immutable and both recipes use fixed package and SD
 
 test('SDK compatibility follows the accepted minimum and latestPatch feature band', async () => {
   const global = JSON.parse(await readFile(new URL('../dotnet/global.json', import.meta.url), 'utf8'));
-  assert.deepEqual(global.sdk, { version: '10.0.112', rollForward: 'latestPatch' });
-  for (const version of ['10.0.112', '10.0.115', '10.0.199']) {
+  assert.deepEqual(global.sdk, { version: '10.0.116', rollForward: 'latestPatch' });
+  for (const version of ['10.0.116', '10.0.119', '10.0.199']) {
     const list = `${version} [/usr/share/dotnet/sdk]\n11.0.100 [/usr/share/dotnet/sdk]\n`;
     assert.equal(compatibleSdk(list), true);
     const f = fixture();
     const runtime = await startEnvironment({ selected, name: 'lighthouse-compatible-sdk', uid: 20003, run: args => args.includes('dotnet') ? list : f.run(args) });
     runtime.cleanup();
   }
-  for (const version of ['', '10.0.100', '10.0.111', '10.0.200', '10.0.212', '9.0.312', '11.0.112', '10.0.115-preview.1', '10.0.1150']) {
+  for (const version of ['', '10.0.100', '10.0.111', '10.0.112', '10.0.115', '10.0.200', '10.0.212', '9.0.312', '11.0.112', '10.0.115-preview.1', '10.0.1150']) {
     const list = version ? `${version} [/usr/share/dotnet/sdk]` : '';
     assert.equal(compatibleSdk(list), false, version);
     const f = fixture();
-    await assert.rejects(startEnvironment({ selected, name: 'lighthouse-invalid-sdk', uid: 20003, run: args => args.includes('dotnet') ? list : f.run(args) }), /Environment requires .NET SDK 10.0.112\/latestPatch/);
+    await assert.rejects(startEnvironment({ selected, name: 'lighthouse-invalid-sdk', uid: 20003, run: args => args.includes('dotnet') ? list : f.run(args) }), /Environment requires .NET SDK 10.0.116\/latestPatch/);
     assert.ok(!f.calls.some(args => args[0] === 'network' || args.includes('-d')));
   }
 });
