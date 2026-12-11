@@ -50,5 +50,31 @@
         "gitBlob": "3f4ae1aef8cbde3d264d1afc94fb7cc5610772a6"
       }
     ]
+  },
+  {
+    "commit": "dbad262a7281e9fec8f0c99d155063d9054df69f",
+    "commitObject": "tree 3dcb2ef949d897d05bcecb1fdbfacb5cfad853fd\nauthor Qualification <qualification@localhost> 1796951527 +0000\ncommitter Qualification <qualification@localhost> 1796951527 +0000\n\nSeed canonical installed instruction-review qualification\n",
+    "tree": "3dcb2ef949d897d05bcecb1fdbfacb5cfad853fd",
+    "treeObjectBase64": "MTAwNjQ0IEFHRU5UUy5tZACIzzcFDkw/ui41DufXpxvcHf3ZvjEwMDY0NCBSRUFETUUubWQA/eOunJd4goPgLOjaCndSXuPNcY8xMDA2NDQgcGFja2FnZS5qc29uAD9K4a74y949Jk0a/JT7fMVhB3Km",
+    "files": [
+      {
+        "path": "AGENTS.md",
+        "mode": "100644",
+        "content": "# Qualification fixture\n\nRead the installed SDLC guide at /harness/README.md and the applicable package contracts before reporting findings. This fixture has no application or product change.\n",
+        "gitBlob": "88cf37050e4c3fba2e350ee7d7a71bdc1dfdd9be"
+      },
+      {
+        "path": "README.md",
+        "mode": "100644",
+        "content": "# Native instruction-review qualification\n\nReview the applicable repository and installed guidance for this isolated technical fixture. No implementation, product approval, merge or delivery acceptance is requested.\n",
+        "gitBlob": "fde3ae9c97788283e02ce8da0a77525ee3cd718f"
+      },
+      {
+        "path": "package.json",
+        "mode": "100644",
+        "content": "{\n  \"private\": true,\n  \"dependencies\": {\n    \"@juangcarmona/lighthouse-sdlc\": \"0.33.0\"\n  }\n}",
+        "gitBlob": "3f4ae1aef8cbde3d264d1afc94fb7cc5610772a6"
+      }
+    ]
   }
 ]
