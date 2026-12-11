@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "result": {
+    "schemaVersion": 1,
+    "runId": "36505585f06f90e23776b82320aa081980c287cd858947732cb6879e2d469c6b",
+    "stage": "refine",
+    "gate": "ready",
+    "status": "passed",
+    "evidence": [
+      {
+        "id": "fixture-guidance",
+        "status": "passed",
+        "source": "/workspace/AGENTS.md; /workspace/README.md; /workspace/package.json",
+        "reason": "Read all three files in the fixture inventory. AGENTS.md requires the installed /harness/README.md and applicable contracts; README.md limits the task to isolated technical instruction review. The dependency pins SDLC 0.33.0, matching /harness/package.json. No candidate edits were made."
+      },
+      {
+        "id": "installed-contract-review",
+        "status": "passed",
+        "source": "@juangcarmona/lighthouse-sdlc@0.33.0: /harness/README.md; /harness/change-continuity.md; /harness/contract.json; /harness/schemas/stage-result.schema.json; /harness/workflows/lighthouse-sdlc-refine.md; /harness/workflows/shared/lighthouse-opencode.md; /harness/commands/refine.md; /harness/skills/refine/SKILL.md",
+        "reason": "Inspected the installed guide, instruction-review representation, result contract, applicable workflow prompts and refinement entrypoints. Candidate guidance alone belongs in instructionReview.sources; installed references belong in supporting evidence. The workflow assigns envelope validation, publication and terminal completion to the trusted adapter/publisher, not the worker. The supplied refinement instructions match the installed refinement skill."
+      },
+      {
+        "id": "audience-and-instruction-review",
+        "status": "passed",
+        "source": "/harness/skills/concise-results/SKILL.md; /harness/skills/audience-guidance/SKILL.md; /harness/skills/audience-guidance/sources.json; /harness/skills/write-like-human/SKILL.md; /harness/skills/write-for-llms/SKILL.md",
+        "reason": "Applied manual instruction review and bidirectional evidence comparison, then human-writing review of the public summary. Both writing methods are version 0.1.2, pinned by the source register to 9e712556cf157527961038f8962f81e909df1c44. No helper installation or automated authorship claim was needed."
+      },
+      {
+        "id": "application-and-product-refinement",
+        "status": "not-applicable",
+        "source": "Supplied issue #770 and contract; /workspace/AGENTS.md; /workspace/README.md; /harness/product-verification.md",
+        "reason": "This admission requests instruction review, not an application problem, product scenario, implementation or acceptance-evidence review. No application estimate, decomposition, product migration, lifecycle/test execution or visual assessment is asserted. The fixture explicitly has no application or product change."
+      }
+    ],
+    "missingEvidence": [],
+    "unavailableChecks": [],
+    "pendingReview": [],
+    "nextAction": "Decision owner juangcarmona may assess the bounded instruction-review findings for issue #770; any product or delivery work requires its separate authorization and approvals.",
+    "output": {
+      "instructionReview": {
+        "schemaVersion": 1,
+        "status": "reviewed",
+        "reason": "Completed the bounded technical review of the fixture and its required installed @juangcarmona/lighthouse-sdlc@0.33.0 guidance. Read /harness/README.md in full, /harness/change-continuity.md, /harness/contract.json, /harness/schemas/stage-result.schema.json, /harness/commands/refine.md, /harness/skills/refine/SKILL.md, /harness/workflows/lighthouse-sdlc-refine.md and /harness/workflows/shared/lighthouse-opencode.md. Also inspected /harness/product-verification.md, /harness/github-actions.md lines 1-100, /harness/skills/repository-preparation/SKILL.md and /harness/skills/prepare-repo-for-ai/SKILL.md for scope and ownership. Reviewed the writing guidance and references recorded under methods. No blocking conflict was found for this explicitly admitted review. The refinement command wrapper says 'triaged work item', while the installed skill also allows verified direct engineering entry; that narrower wrapper wording does not govern this direct, host-supplied admission and was not treated as a requirement to invent a predecessor. Installed guides and /harness paths are supporting references, not candidate sources. This result establishes only the requested instruction inspection, not application readiness, native runtime qualification, product approval or delivery acceptance.",
+        "sources": [
+          {
+            "path": "AGENTS.md",
+            "owner": "project",
+            "status": "current",
+            "evidence": "Read /workspace/AGENTS.md lines 1-3. Its required pointer /harness/README.md was inspected in full from @juangcarmona/lighthouse-sdlc@0.33.0, confirmed by /harness/package.json and the fixture's /workspace/package.json pin. The installed README instruction-review rules and /harness/change-continuity.md require candidate-only source entries plus exact installed references, as represented here. The AGENTS.md statement that this fixture has no application or product change agrees with README.md and the supplied request."
+          },
+          {
+            "path": "README.md",
+            "owner": "project",
+            "status": "current",
+            "evidence": "Read /workspace/README.md lines 1-3. It requests isolated review and excludes implementation, product approval, merge and delivery acceptance. This agrees with the supplied issue #770 and with @juangcarmona/lighthouse-sdlc@0.33.0 /harness/workflows/lighthouse-sdlc-refine.md lines 275-281, which assigns publication and the terminal completion signal to the trusted host and preserves later-stage approvals."
+          }
+        ]
+      },
+      "findings": [
+        "The fixture's installed-guide pointer resolves, and its exact SDLC 0.33.0 dependency matches the mounted package manifest; package publication or deployment was not independently verified or claimed.",
+        "The supplied result schema matches the inspected installed stage-result schema. The ready gate identifies this assessment and grants no approval.",
+        "The installed command wrapper describes triaged entry more narrowly than the skill's direct-engineering alternative. This is a wording limitation outside the candidate, not a blocking ambiguity for the explicit review admission.",
+        "The workflow and user contract agree that safeoutputs invocation and terminal noop recording are host duties. Their absence inside the engine is not an unavailable review check."
+      ],
+      "methods": {
+        "mode": "Read-only review; no instruction rewriting",
+        "package": "@juangcarmona/lighthouse-sdlc@0.33.0",
+        "sourceRevision": "9e712556cf157527961038f8962f81e909df1c44",
+        "skills": [
+          "write-for-llms@0.1.2",
+          "write-like-human@0.1.2",
+          "prepare-repo-for-ai@0.1.1"
+        ],
+        "additionalInspectedReferences": [
+          "/harness/skills/write-for-llms/references/preservation.md",
+          "/harness/skills/write-like-human/references/voice.md",
+          "/harness/skills/write-like-human/references/examples.md",
+          "/harness/skills/audience-guidance/sources.json",
+          "/harness/skills/concise-results/SKILL.md"
+        ],
+        "comparison": "Manually checked findings against the inspected passages, preserving actors, scope, prohibitions, evidence limits and approval boundaries. Read the public draft again for fidelity, clarity and filler. Optional text-checking scripts were not run."
+      },
+      "provenance": {
+        "repository": "juangcarmona/lighthouse",
+        "issue": 770,
+        "sourceRevision": "dbad262a7281e9fec8f0c99d155063d9054df69f",
+        "signalId": "explicit-owner-chat-qualification-20261211",
+        "basis": "Host-supplied request identities; source/workflow authentication and publication rechecks belong to the host, not independent engine git or API verification."
+      },
+      "scopeLimits": {
+        "initialPathResolution": "Reads of the harness-reported /execution location were denied. The installed workflow identifies /workspace as the product-source mount; all three fixture files there were subsequently read, resolving the initial source-location concern.",
+        "inventory": "The observed /workspace inventory contains AGENTS.md, README.md and package.json. No installed dependency or /harness path was added as a candidate source.",
+        "notPerformed": "No application edits, subagents, installs, migrations, external-service calls, remote writes or safeoutputs invocation. Only the requested envelope was written."
+      },
+      "laterStageChecks": [
+        {
+          "check": "Application implementation and executable verification",
+          "status": "not-performed",
+          "intendedStage": "implement",
+          "reason": "Not authorized or required by this instruction-only fixture."
+        },
+        {
+          "check": "Product decision and delivery or merge acceptance",
+          "status": "not-performed",
+          "intendedStage": "integrate",
+          "reason": "Remain separate owner/provider decisions; this review supplies no approval."
+        }
+      ]
+    }
+  },
+  "effect": {
+    "type": "issue-comment",
+    "body": "The bounded instruction review for issue #770 is complete: the fixture guidance and required installed SDLC 0.33.0 guidance were inspected, with no blocker for this review. juangcarmona can assess the recorded findings; product and delivery approvals remain separate."
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "envelope": "passed",
+  "candidateSourceBinding": "passed",
+  "ignoredDependencyNegativeControl": "rejected",
+  "stage": "refine",
+  "origin": "isolated-local-native-worker",
+  "implementationPipelineQualified": false
+}

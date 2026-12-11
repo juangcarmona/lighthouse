@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "origin": "isolated-local-native-worker-not-GitHub-Actions",
+  "repository": "juangcarmona/lighthouse",
+  "sourceRevision": "dbad262a7281e9fec8f0c99d155063d9054df69f",
+  "runId": "36505585f06f90e23776b82320aa081980c287cd858947732cb6879e2d469c6b",
+  "attempt": 1,
+  "package": {
+    "name": "@juangcarmona/lighthouse-sdlc",
+    "version": "0.33.0"
+  },
+  "distribution": {
+    "type": "package",
+    "integrity": "sha512-6PEI6xPO6yULANk8YMs5F4NtGfrjILVD+A/opXPTU9Hq24AUThEtwJYSZ6IEK3IT79vtCNf3QeJWXrnFPngfTg=="
+  },
+  "image": "sha256:5d2f80b1bfd241c56a7aa6cdfad3f110c657a0acd51fdc66c70fc1076acc0ff0",
+  "modelSteps": 12,
+  "runtimeReported": {
+    "provider": "openai",
+    "model": "gpt-6.1-sol"
+  },
+  "hostFailure": null,
+  "cleanup": "clean",
+  "remainingOwnedResources": [],
+  "budget": {
+    "configuredMs": 600000,
+    "timeoutMs": 600000,
+    "startedAt": 1796951529618,
+    "deadline": 1796952129618
+  },
+  "configuredAgentStepLimit": 50,
+  "contextGenerator": "installed host-contract.mjs context",
+  "contextSha256": "97b73c331cbde5078c160f598003ac9a37439dce499e10af7c40c624d2b4f6e9",
+  "repositoryInstructionsRepeatSourceCitationRule": false,
+  "operatorPromptRepeatsSourceCitationRule": false,
+  "independentEnvelopeValidation": "passed",
+  "independentCandidateSourceValidation": "passed",
+  "ignoredDependencyNegativeControl": "rejected",
+  "billing": {
+    "route": "unchanged",
+    "actualCost": null,
+    "estimatedApiEquivalentCost": null,
+    "subscriptionUsage": null
+  },
+  "nativeActionsRun": false,
+  "deliveryAcceptanceProduced": false
+}

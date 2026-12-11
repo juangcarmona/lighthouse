@@ -1,0 +1,22 @@
+{
+  "qualifiedVersion": "0.31.0",
+  "currentVersion": "0.33.0",
+  "qualifiedGitHead": "98296632d642fe7587b7d9f61abc1f8090d8ff07",
+  "modules": [
+    {
+      "path": "src/visual-evidence.mjs",
+      "unchanged": true,
+      "sha256": "c57572a78642a194e604ebb56f8b6b8ac57e1708f59bf10fa4977f9115e62c7f"
+    },
+    {
+      "path": "src/visual-publication.mjs",
+      "unchanged": true,
+      "sha256": "9492c7adae14395429bbdc0123578151d4a1f0501991d788a39b3e7d9d5ac2e4"
+    },
+    {
+      "path": "src/visual-render.mjs",
+      "unchanged": true,
+      "sha256": "afd0f16f2f3aaa484b964846c40d05056c65034604b6c1d8f4b783bb1ad30205"
+    }
+  ]
+}

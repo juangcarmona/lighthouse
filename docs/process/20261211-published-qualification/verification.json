@@ -1,0 +1,60 @@
+{
+  "sourceRevision": "3521281334a4041270d7db3986373a2c3402fe24",
+  "checks": [
+    {
+      "command": "npm run verify",
+      "passed": 1625,
+      "skipped": 15,
+      "failed": 0,
+      "stdoutSha256": "db248e068948e9813af074cee153c65c22d859b3f3d598aac641d2156756a1d5"
+    },
+    {
+      "command": "npm run test:visual",
+      "passed": 16,
+      "failed": 0,
+      "stdoutSha256": "329ca079b1c5b8d7689d2cafc4e5f9979c68bb75c125cfce90dfdd9e2baa44c1"
+    },
+    {
+      "command": "published-package clean-consumer verification",
+      "passed": 42,
+      "failed": 0,
+      "stdoutSha256": "ea051c0535254fb63223823923d069507592919d80d6a00fcfdf82b77abcaa01",
+      "bootstrapDifference": "Only source-root resolution and npm pack bootstrap were replaced with exact registry package pins; all consumer assertions were retained."
+    },
+    {
+      "command": "node --test src/tests/issue-actions.test.mjs",
+      "sourceRevision": "17406da52da881339d92891d8d3e16c596790545",
+      "passed": 24,
+      "failed": 0,
+      "stdoutSha256": "47e9c15f97f26fdf8f84f1a9105610e356e790b62d44f246b3bfaeef267886d8"
+    },
+    {
+      "command": "openspec validate issue-390-proposal --strict --no-interactive",
+      "version": "1.15.0",
+      "sourceRevision": "17406da52da881339d92891d8d3e16c596790545",
+      "exitCode": 0,
+      "stdoutSha256": "b8d55998056afb2c8482a3bb56a88fc631db9168cdee6d7b93976d14d459338a"
+    },
+    {
+      "command": "prodshape citations verify --provider openspec --format json",
+      "version": "0.26.1",
+      "sourceRevision": "17406da52da881339d92891d8d3e16c596790545",
+      "exitCode": 0,
+      "discovery": "OpenSpec 1.15.0 on PATH",
+      "summary": {
+        "totalDocuments": 99,
+        "currentDocuments": 99,
+        "bound": 96,
+        "exempt": 3,
+        "unclassified": 0,
+        "totalCitations": 431,
+        "current": 431,
+        "stale": 0,
+        "tampered": 0,
+        "unresolved": 0,
+        "errors": 0,
+        "warnings": 0
+      }
+    }
+  ]
+}

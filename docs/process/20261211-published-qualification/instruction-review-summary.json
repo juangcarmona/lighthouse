@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "origin": "isolated-local-native-worker-not-GitHub-Actions",
+  "repository": "juangcarmona/lighthouse",
+  "sourceRevision": "ba20a4c85122c210e669a40b01da0b6479637d8c",
+  "runId": "b7e632bbf18fc35f83caa03cfe522192dbae87f7337756c0ebf167b27a62d485",
+  "attempt": 1,
+  "package": {
+    "name": "@juangcarmona/lighthouse-sdlc",
+    "version": "0.33.0"
+  },
+  "distribution": {
+    "type": "package",
+    "integrity": "sha512-6PEI6xPO6yULANk8YMs5F4NtGfrjILVD+A/opXPTU9Hq24AUThEtwJYSZ6IEK3IT79vtCNf3QeJWXrnFPngfTg=="
+  },
+  "image": "sha256:5d2f80b1bfd241c56a7aa6cdfad3f110c657a0acd51fdc66c70fc1076acc0ff0",
+  "modelSteps": 7,
+  "runtimeReported": {
+    "provider": "openai",
+    "model": "gpt-6.1-sol"
+  },
+  "hostFailure": null,
+  "cleanup": "clean",
+  "remainingOwnedResources": [],
+  "budget": {
+    "configuredMs": 600000,
+    "timeoutMs": 600000,
+    "startedAt": 1796950512482,
+    "deadline": 1796951112482
+  },
+  "configuredAgentStepLimit": 50,
+  "modelSettingsProviderReceipt": {
+    "model": null,
+    "reasoningEffort": null,
+    "status": "unverified",
+    "reason": "The current adapter has no authenticated provider-settings receipt"
+  },
+  "billing": {
+    "route": "unchanged",
+    "actualCost": null,
+    "estimatedApiEquivalentCost": null,
+    "subscriptionUsage": null
+  },
+  "nativeActionsRun": false,
+  "deliveryAcceptanceProduced": false
+}

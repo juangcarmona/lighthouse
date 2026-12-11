@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "origin": "isolated-local-native-worker-not-GitHub-Actions",
+  "repository": "juangcarmona/lighthouse",
+  "sourceRevision": "0378ec8ca651f108732f2014e2436c421b56c5f4",
+  "runId": "7a930222a5254d820408b25752b63274121115915d1d6e8fdc3faa9e1f1812bc",
+  "attempt": 2,
+  "package": {
+    "name": "@juangcarmona/lighthouse-sdlc",
+    "version": "0.33.0"
+  },
+  "distribution": {
+    "type": "package",
+    "integrity": "sha512-6PEI6xPO6yULANk8YMs5F4NtGfrjILVD+A/opXPTU9Hq24AUThEtwJYSZ6IEK3IT79vtCNf3QeJWXrnFPngfTg=="
+  },
+  "image": "sha256:5d2f80b1bfd241c56a7aa6cdfad3f110c657a0acd51fdc66c70fc1076acc0ff0",
+  "modelSteps": 5,
+  "runtimeReported": {
+    "provider": "openai",
+    "model": "gpt-6.1-sol"
+  },
+  "hostFailure": {
+    "phase": "evidence",
+    "message": "evidence[0] needs an id and a supported status\nevidence[1] needs an id and a supported status\nevidence[0] needs an id and a supported status\nevidence[1] needs an id and a supported status\nunresolved evidence prevents worker completion\nunresolved evidence prevents worker completion"
+  },
+  "cleanup": "clean",
+  "remainingOwnedResources": [],
+  "budget": {
+    "configuredMs": 600000,
+    "timeoutMs": 600000,
+    "startedAt": 1796950986263,
+    "deadline": 1796951586263
+  },
+  "configuredAgentStepLimit": 50,
+  "modelSettingsProviderReceipt": {
+    "model": null,
+    "reasoningEffort": null,
+    "status": "unverified",
+    "reason": "The current adapter has no authenticated provider-settings receipt"
+  },
+  "billing": {
+    "route": "unchanged",
+    "actualCost": null,
+    "estimatedApiEquivalentCost": null,
+    "subscriptionUsage": null
+  },
+  "nativeActionsRun": false,
+  "deliveryAcceptanceProduced": false
+}

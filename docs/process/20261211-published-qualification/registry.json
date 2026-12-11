@@ -1,0 +1,20 @@
+[
+  {
+    "package": "@juangcarmona/lighthouse",
+    "version": "0.15.1",
+    "gitHead": "3521281334a4041270d7db3986373a2c3402fe24",
+    "integrity": "sha512-qS6/d+IK4eH1n2F2FNtPLwB2Vv4cQcSm9zQNdFvGdyq8tMAA8YN3RI3UhRgxc5t7Dij7aNUVo21S8OVoXMEBuw==",
+    "tarball": "https://registry.npmjs.org/@juangcarmona/lighthouse/-/lighthouse-0.15.1.tgz"
+  },
+  {
+    "package": "@juangcarmona/lighthouse-sdlc",
+    "version": "0.33.0",
+    "gitHead": "3521281334a4041270d7db3986373a2c3402fe24",
+    "integrity": "sha512-6PEI6xPO6yULANk8YMs5F4NtGfrjILVD+A/opXPTU9Hq24AUThEtwJYSZ6IEK3IT79vtCNf3QeJWXrnFPngfTg==",
+    "tarball": "https://registry.npmjs.org/@juangcarmona/lighthouse-sdlc/-/lighthouse-sdlc-0.33.0.tgz",
+    "skills": 18,
+    "resources": 70,
+    "skillsRevision": "9e712556cf157527961038f8962f81e909df1c44",
+    "labelCapabilityVersion": "5"
+  }
+]

@@ -1,0 +1,109 @@
+[
+  {
+    "issue": 607,
+    "action": "archive-current-attention-only",
+    "historicalMarkersUnchanged": true,
+    "resendAuthorized": false,
+    "originalUnknownEffectsReclassified": false,
+    "terminalRuns": [
+      {
+        "id": 40496296153,
+        "run_attempt": 1,
+        "head_sha": "540ee1e849b70d31edd4cbdd61e5e5d20bdae001",
+        "status": "completed",
+        "conclusion": "failure",
+        "html_url": "https://github.com/juangcarmona/lighthouse/actions/runs/40496296153"
+      },
+      {
+        "id": 42034744125,
+        "run_attempt": 1,
+        "head_sha": "17406da52da881339d92891d8d3e16c596790545",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/juangcarmona/lighthouse/actions/runs/42034744125"
+      }
+    ]
+  },
+  {
+    "issue": 609,
+    "action": "archive-current-attention-only",
+    "historicalMarkersUnchanged": true,
+    "resendAuthorized": false,
+    "originalUnknownEffectsReclassified": false,
+    "terminalRuns": [
+      {
+        "id": 43030981969,
+        "run_attempt": 1,
+        "head_sha": "7e0fc49241433cbfc4d8795f2adf7c1b814a42a7",
+        "status": "completed",
+        "conclusion": "failure",
+        "html_url": "https://github.com/juangcarmona/lighthouse/actions/runs/43030981969"
+      },
+      {
+        "id": 43558444293,
+        "run_attempt": 1,
+        "head_sha": "97c66b2a58669f001ef49f67840a376dab2499da",
+        "status": "completed",
+        "conclusion": "failure",
+        "html_url": "https://github.com/juangcarmona/lighthouse/actions/runs/43558444293"
+      },
+      {
+        "id": 43576862701,
+        "run_attempt": 1,
+        "head_sha": "84b1633284b46a8f37ed6217d9515f35ed56e57f",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "html_url": "https://github.com/juangcarmona/lighthouse/actions/runs/43576862701"
+      },
+      {
+        "id": 43580007914,
+        "run_attempt": 1,
+        "head_sha": "384584a2f1d7730953dfad64ca78c330fb051107",
+        "status": "completed",
+        "conclusion": "failure",
+        "html_url": "https://github.com/juangcarmona/lighthouse/actions/runs/43580007914"
+      },
+      {
+        "id": 43604730088,
+        "run_attempt": 1,
+        "head_sha": "2d5c7cebf97170ccd4f6090ffe6c47991d73ec98",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "html_url": "https://github.com/juangcarmona/lighthouse/actions/runs/43604730088"
+      },
+      {
+        "id": 43605095942,
+        "run_attempt": 1,
+        "head_sha": "2d5c7cebf97170ccd4f6090ffe6c47991d73ec98",
+        "status": "completed",
+        "conclusion": "failure",
+        "html_url": "https://github.com/juangcarmona/lighthouse/actions/runs/43605095942"
+      },
+      {
+        "id": 44625062439,
+        "run_attempt": 1,
+        "head_sha": "4b1fb0530b501d7ade25feef19d7cf34777c9a3f",
+        "status": "completed",
+        "conclusion": "failure",
+        "html_url": "https://github.com/juangcarmona/lighthouse/actions/runs/44625062439"
+      }
+    ]
+  },
+  {
+    "issue": 774,
+    "action": "archive-current-attention-only",
+    "historicalMarkersUnchanged": true,
+    "resendAuthorized": false,
+    "originalUnknownEffectsReclassified": false,
+    "terminalRuns": [
+      {
+        "id": 44625062439,
+        "run_attempt": 1,
+        "head_sha": "4b1fb0530b501d7ade25feef19d7cf34777c9a3f",
+        "status": "completed",
+        "conclusion": "failure",
+        "html_url": "https://github.com/juangcarmona/lighthouse/actions/runs/44625062439"
+      }
+    ]
+  }
+]
