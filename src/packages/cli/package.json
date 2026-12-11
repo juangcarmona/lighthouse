@@ -1,6 +1,6 @@
 {
   "name": "@juangcarmona/lighthouse",
-  "version": "0.15.1",
+  "version": "0.15.2",
   "type": "module",
   "description": "Lighthouse adoption and verification CLI",
   "repository": {
@@ -24,7 +24,7 @@
     "@juangcarmona/lighthouse-ui": "0.2.2",
     "@prodshape/cli": "0.26.1",
     "@prodshape/core": "0.25.0",
-    "@juangcarmona/lighthouse-sdlc": "0.33.0"
+    "@juangcarmona/lighthouse-sdlc": "0.34.0"
   },
   "files": [
     "src/lighthouse.mjs",
