@@ -72,12 +72,11 @@ jobs:
       LIGHTHOUSE_DISPATCH_REQUIRED: "true"
       LIGHTHOUSE_PRODUCT_CHANGE_ENABLED: "true"
     steps:
-      - name: Select Node for the published harness
-        uses: actions/setup-node@v5
+      - uses: actions/checkout@v5
         with:
-          node-version: 24
-      - name: Install the published Lighthouse harness
-        run: npm install --prefix .lighthouse-harness --ignore-scripts --no-audit --no-fund --package-lock=true --save-exact @juangcarmona/lighthouse-sdlc@0.34.0
+          repository: juangcarmona/lighthouse
+          ref: 2154ba8f72ef8fbe9352c9d0a11353471829114c
+          persist-credentials: false
       - uses: actions/setup-node@v5
         with:
           node-version: 24
@@ -85,7 +84,7 @@ jobs:
         id: prepare
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node .lighthouse-harness/node_modules/@juangcarmona/lighthouse-sdlc/src/issue-actions.mjs product-apply-prepare
+        run: node src/packages/sdlc/src/issue-actions.mjs product-apply-prepare
       - name: Preserve the approval checkpoint
         if: steps.prepare.outputs.eligible == 'true'
         uses: actions/upload-artifact@v7
@@ -123,7 +122,7 @@ jobs:
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node .lighthouse-harness/node_modules/@juangcarmona/lighthouse-sdlc/src/telemetry-workflow.mjs
+        run: node src/packages/sdlc/src/telemetry-workflow.mjs
       - name: Preserve workflow telemetry
         if: always()
         continue-on-error: true
@@ -150,12 +149,12 @@ jobs:
           path: ${{ runner.temp }}/product-source
       - name: Restore the approved source
         run: tar -xzf "$RUNNER_TEMP/product-source/lighthouse-product-source.tar.gz" -C "$GITHUB_WORKSPACE"
-      - name: Select Node for the published harness
-        uses: actions/setup-node@v5
+      - uses: actions/checkout@v5
         with:
-          node-version: 24
-      - name: Install the published Lighthouse harness
-        run: npm install --prefix .lighthouse-harness --ignore-scripts --no-audit --no-fund --package-lock=true --save-exact @juangcarmona/lighthouse-sdlc@0.34.0
+          repository: juangcarmona/lighthouse
+          ref: 2154ba8f72ef8fbe9352c9d0a11353471829114c
+          path: .lighthouse-harness
+          persist-credentials: false
       - uses: actions/setup-node@v5
         with:
           node-version: 24
@@ -170,7 +169,7 @@ jobs:
           name: lighthouse-product-apply-input-${{ inputs.issue }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/lighthouse-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Run provider dry-run, apply and validation
-        run: node .lighthouse-harness/node_modules/@juangcarmona/lighthouse-sdlc/src/issue-actions.mjs product-apply
+        run: node .lighthouse-harness/src/packages/sdlc/src/issue-actions.mjs product-apply
       - name: Preserve the provider output and apply receipt
         if: always()
         uses: actions/upload-artifact@v7
@@ -193,7 +192,7 @@ jobs:
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node .lighthouse-harness/node_modules/@juangcarmona/lighthouse-sdlc/src/telemetry-workflow.mjs
+        run: node .lighthouse-harness/src/packages/sdlc/src/telemetry-workflow.mjs
       - name: Preserve workflow telemetry
         if: always()
         continue-on-error: true
@@ -223,12 +222,11 @@ jobs:
       LIGHTHOUSE_DISPATCH_REQUIRED: "true"
       LIGHTHOUSE_PRODUCT_CHANGE_ENABLED: "true"
     steps:
-      - name: Select Node for the published harness
-        uses: actions/setup-node@v5
+      - uses: actions/checkout@v5
         with:
-          node-version: 24
-      - name: Install the published Lighthouse harness
-        run: npm install --prefix .lighthouse-harness --ignore-scripts --no-audit --no-fund --package-lock=true --save-exact @juangcarmona/lighthouse-sdlc@0.34.0
+          repository: juangcarmona/lighthouse
+          ref: 2154ba8f72ef8fbe9352c9d0a11353471829114c
+          persist-credentials: false
       - uses: actions/setup-node@v5
         with:
           node-version: 24
@@ -255,13 +253,13 @@ jobs:
       - name: Publish only the verified applied delta
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node .lighthouse-harness/node_modules/@juangcarmona/lighthouse-sdlc/src/issue-actions.mjs product-apply-publish
+        run: node src/packages/sdlc/src/issue-actions.mjs product-apply-publish
       - name: Observe workflow telemetry
         if: always()
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node .lighthouse-harness/node_modules/@juangcarmona/lighthouse-sdlc/src/telemetry-workflow.mjs
+        run: node src/packages/sdlc/src/telemetry-workflow.mjs
       - name: Preserve workflow telemetry
         if: always()
         continue-on-error: true
@@ -290,25 +288,24 @@ jobs:
       LIGHTHOUSE_APPLY_RESULT: ${{ needs.apply.result }}
       LIGHTHOUSE_PUBLISH_RESULT: ${{ needs.publish.result }}
     steps:
-      - name: Select Node for the published harness
-        uses: actions/setup-node@v5
+      - uses: actions/checkout@v5
         with:
-          node-version: 24
-      - name: Install the published Lighthouse harness
-        run: npm install --prefix .lighthouse-harness --ignore-scripts --no-audit --no-fund --package-lock=true --save-exact @juangcarmona/lighthouse-sdlc@0.34.0
+          repository: juangcarmona/lighthouse
+          ref: 2154ba8f72ef8fbe9352c9d0a11353471829114c
+          persist-credentials: false
       - uses: actions/setup-node@v5
         with:
           node-version: 24
       - name: Publish the authenticated outcome
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node .lighthouse-harness/node_modules/@juangcarmona/lighthouse-sdlc/src/issue-actions.mjs product-apply-cleanup
+        run: node src/packages/sdlc/src/issue-actions.mjs product-apply-cleanup
       - name: Observe workflow telemetry
         if: always()
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node .lighthouse-harness/node_modules/@juangcarmona/lighthouse-sdlc/src/telemetry-workflow.mjs
+        run: node src/packages/sdlc/src/telemetry-workflow.mjs
       - name: Preserve workflow telemetry
         if: always()
         continue-on-error: true

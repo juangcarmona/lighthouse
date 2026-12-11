@@ -67,12 +67,13 @@ steps:
     with:
       persist-credentials: false
       ref: ${{ needs.prepare.outputs.source_revision }}
-  - name: Select Node for the published harness
-    uses: actions/setup-node@v5
+  - name: Load the pinned harness package
+    uses: actions/checkout@v5
     with:
-      node-version: 24
-  - name: Install the published Lighthouse harness
-    run: npm install --prefix .lighthouse-harness --ignore-scripts --no-audit --no-fund --package-lock=true --save-exact @juangcarmona/lighthouse-sdlc@0.34.0
+      repository: juangcarmona/lighthouse
+      ref: 2154ba8f72ef8fbe9352c9d0a11353471829114c
+      path: .lighthouse-harness
+      persist-credentials: false
   - name: Load the authorized issue context
     uses: actions/download-artifact@v8
     with:
@@ -80,7 +81,7 @@ steps:
       path: ${{ runner.temp }}/lighthouse-${{ github.run_id }}-${{ github.run_attempt }}
 post-steps:
   - name: Validate the Lighthouse result
-    run: node .lighthouse-harness/node_modules/@juangcarmona/lighthouse-sdlc/src/issue-actions.mjs validate
+    run: node .lighthouse-harness/src/packages/sdlc/src/issue-actions.mjs validate
   - name: Preserve the result and runtime receipt
     if: always()
     uses: actions/upload-artifact@v7
@@ -120,12 +121,11 @@ jobs:
     env:
       LIGHTHOUSE_ISSUE: ${{ inputs.issue }}
     steps:
-      - name: Select Node for the published harness
-        uses: actions/setup-node@v5
+      - uses: actions/checkout@v5
         with:
-          node-version: 24
-      - name: Install the published Lighthouse harness
-        run: npm install --prefix .lighthouse-harness --ignore-scripts --no-audit --no-fund --package-lock=true --save-exact @juangcarmona/lighthouse-sdlc@0.34.0
+          repository: juangcarmona/lighthouse
+          ref: 2154ba8f72ef8fbe9352c9d0a11353471829114c
+          persist-credentials: false
       - uses: actions/setup-node@v5
         with:
           node-version: 24
@@ -133,7 +133,7 @@ jobs:
         id: prepare
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node .lighthouse-harness/node_modules/@juangcarmona/lighthouse-sdlc/src/issue-actions.mjs prepare
+        run: node src/packages/sdlc/src/issue-actions.mjs prepare
       - name: Preserve the execution request
         if: steps.prepare.outputs.eligible == 'true'
         uses: actions/upload-artifact@v7
@@ -147,13 +147,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           LIGHTHOUSE_PREPARE_FAILED: "true"
-        run: node .lighthouse-harness/node_modules/@juangcarmona/lighthouse-sdlc/src/issue-actions.mjs cleanup
+        run: node src/packages/sdlc/src/issue-actions.mjs cleanup
       - name: Observe workflow telemetry
         if: always()
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node .lighthouse-harness/node_modules/@juangcarmona/lighthouse-sdlc/src/telemetry-workflow.mjs
+        run: node src/packages/sdlc/src/telemetry-workflow.mjs
       - name: Preserve workflow telemetry
         if: always()
         continue-on-error: true
@@ -183,12 +183,11 @@ jobs:
     env:
       LIGHTHOUSE_ISSUE: ${{ inputs.issue }}
     steps:
-      - name: Select Node for the published harness
-        uses: actions/setup-node@v5
+      - uses: actions/checkout@v5
         with:
-          node-version: 24
-      - name: Install the published Lighthouse harness
-        run: npm install --prefix .lighthouse-harness --ignore-scripts --no-audit --no-fund --package-lock=true --save-exact @juangcarmona/lighthouse-sdlc@0.34.0
+          repository: juangcarmona/lighthouse
+          ref: 2154ba8f72ef8fbe9352c9d0a11353471829114c
+          persist-credentials: false
       - uses: actions/setup-node@v5
         with:
           node-version: 24
@@ -210,7 +209,7 @@ jobs:
         if: needs.agent.result == 'success'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node .lighthouse-harness/node_modules/@juangcarmona/lighthouse-sdlc/src/issue-actions.mjs publish
+        run: node src/packages/sdlc/src/issue-actions.mjs publish
       - name: Release reservation
         if: always()
         env:
@@ -219,17 +218,17 @@ jobs:
           LIGHTHOUSE_ACTIVATION_RESULT: ${{ needs.activation.result }}
           LIGHTHOUSE_AGENT_RESULT: ${{ needs.agent.result }}
           LIGHTHOUSE_PUBLISH_STATUS: ${{ job.status }}
-        run: node .lighthouse-harness/node_modules/@juangcarmona/lighthouse-sdlc/src/issue-actions.mjs cleanup
+        run: node src/packages/sdlc/src/issue-actions.mjs cleanup
       - name: Request the verified product prerequisite
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node .lighthouse-harness/node_modules/@juangcarmona/lighthouse-sdlc/src/issue-actions.mjs continue-product-gap
+        run: node src/packages/sdlc/src/issue-actions.mjs continue-product-gap
       - name: Observe workflow telemetry
         if: always()
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node .lighthouse-harness/node_modules/@juangcarmona/lighthouse-sdlc/src/telemetry-workflow.mjs
+        run: node src/packages/sdlc/src/telemetry-workflow.mjs
       - name: Preserve workflow telemetry
         if: always()
         continue-on-error: true
