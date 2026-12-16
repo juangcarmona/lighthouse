@@ -43,6 +43,8 @@ test('the UI artifact contains the complete visual contract', () => {
       'assets/dotnet-template/tests/Lighthouse.Example.Tests/packages.lock.json',
       'assets/guardrails/catalog.json',
       'assets/guardrails/semantic-tokens.json',
+      'assets/markdown/.markdownlint-cli2.jsonc',
+      'assets/markdown/.markdownlint-rules.cjs',
       'assets/profiles/catalog.json',
       'assets/profiles/dotnet/README.md',
       'assets/profiles/dotnet/SKILL.md',
@@ -97,6 +99,7 @@ test('the UI artifact contains the complete visual contract', () => {
       'src/guardrails.mjs',
       'src/init-plan.mjs',
       'src/lighthouse.mjs',
+      'src/markdown.mjs',
       'src/product-definition.mjs',
       'src/profiles.mjs',
       'src/semantic-tokens.mjs',
@@ -106,6 +109,7 @@ test('the UI artifact contains the complete visual contract', () => {
       'upgrades/0.4.0.md',
       'upgrades/agent-skills.md',
       'upgrades/agent-skills.mjs',
+      'upgrades/markdown.md',
       'upgrades/pdac-v1alpha2.md'
     ]],
     ['@juangcarmona/lighthouse-ui', ['DESIGN.md', 'README.md', 'components.css', 'index.css', 'package.json', 'skills/ui-design/SKILL.md', 'tokens.css']]

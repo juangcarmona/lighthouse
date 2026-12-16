@@ -24,7 +24,8 @@
     "gallery": "node src/gallery/serve.mjs",
     "create:dotnet": "node src/packages/cli/internal/create-dotnet.mjs",
     "version": "changeset version && npx --yes --package=npm@10.9.9 npm install --package-lock-only --ignore-scripts",
-    "release": "changeset publish"
+    "release": "changeset publish",
+    "verify:markdown-adoption": "node scripts/verify-markdown-adoption.mjs"
   },
   "engines": {
     "node": ">=22"

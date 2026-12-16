@@ -25,10 +25,10 @@ test('hook-free publication rejects malformed Markdown using the actual pinned a
   } finally { await rm(root, { recursive: true, force: true }); }
 });
 
-test('publication preserves an adopter without a declared Markdown style command while still checking links', async () => {
+test('publication stops with a repair when Markdown lint would otherwise be omitted', async () => {
   const root = await mkdtemp(join(tmpdir(), 'publication-adopter-'));
   try {
-    await validatePublicationFiles(root, [{ path: 'proposal.md', content: '## Adopter-owned heading\n' }]);
+    await assert.rejects(validatePublicationFiles(root, [{ path: 'proposal.md', content: '## Adopter-owned heading\n' }]), /unconfigured.*scripts.markdownlint.*reconcile --scope markdown/);
     await assert.rejects(validatePublicationFiles(root, [{ path: 'proposal.md', content: '[Missing](absent.md)\n' }]), /missing absent/);
   } finally { await rm(root, { recursive: true, force: true }); }
 });

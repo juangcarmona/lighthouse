@@ -48,16 +48,16 @@ export async function validatePublicationFiles(root, files, source = null) {
   if (!markdown.length) return;
   const temp = await mkdtemp(join(tmpdir(), 'lighthouse-publication-'));
   try {
-    for (const name of ['.markdownlint-cli2.jsonc', '.markdownlint.json', '.markdownlint.jsonc', '.markdownlint.yaml', '.markdownlint.yml', '.markdownlint-rules.cjs']) {
+    for (const name of ['.markdownlint-cli2.jsonc', '.markdownlint-cli2.yaml', '.markdownlint.json', '.markdownlint.jsonc', '.markdownlint.yaml', '.markdownlint.yml', '.markdownlint-rules.cjs']) {
       const content = await policyFile(name);
       if (content !== null) await writeFile(join(temp, name), content);
     }
     for (const file of markdown) { const destination = join(temp, file.path); await mkdir(dirname(destination), { recursive: true }); await writeFile(destination, file.content); }
     const manifest = await policyFile('package.json');
     const command = manifest ? JSON.parse(manifest).scripts?.markdownlint : undefined;
-    if (!command) return;
-    const version = command.match(/^npx (?:-y|--yes) markdownlint-cli2@(\d+\.\d+\.\d+)$/)?.[1];
-    if (command && !version) throw Error('Publication Markdown validator must declare a pinned markdownlint-cli2 command');
+    if (!command) throw Error('Publication Markdown lint is unconfigured: scripts.markdownlint is missing. Run lighthouse reconcile --scope markdown, apply the reviewed plan, then npm install --ignore-scripts. Publication stopped before writing files.');
+    const version = typeof command === 'string' ? command.match(/^npx (?:-y|--yes) markdownlint-cli2@(\d+\.\d+\.\d+)$/)?.[1] : null;
+    if (command && !version) throw Error('Publication Markdown validator cannot recognize scripts.markdownlint. Preserve the existing command as markdownlint:local and declare scripts.markdownlint as npx -y markdownlint-cli2@<exact-version>; run lighthouse reconcile --scope markdown for the repair plan.');
     execFileSync('npx', ['--yes', '--prefer-offline', `markdownlint-cli2@${version}`, ...markdown.map(file => file.path)], { cwd: temp, timeout: 120000, maxBuffer: 1024 * 1024, encoding: 'utf8', env: { PATH: process.env.PATH, HOME: temp, NPM_CONFIG_CACHE: join(tmpdir(), 'lighthouse-publication-npm'), CI: 'true' }, stdio: ['ignore', 'pipe', 'pipe'] });
   } finally { await rm(temp, { recursive: true, force: true }); }
 }

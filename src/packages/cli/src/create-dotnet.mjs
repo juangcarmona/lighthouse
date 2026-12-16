@@ -80,6 +80,8 @@ try {
   await writeFile(solutionFile, `<Solution>\n${projects.map((project) => `  ${project}`).join('\n')}\n</Solution>\n`);
 
   await copy(resolve(packageRoot, 'src/lighthouse.mjs'), resolve(stage, 'scripts/lighthouse.mjs'));
+  await copy(resolve(packageRoot, 'src/markdown.mjs'), resolve(stage, 'scripts/markdown.mjs'));
+  await copy(resolve(packageRoot, 'assets/markdown'), resolve(stage, 'assets/markdown'));
   await copy(resolve(packageRoot, 'src/skills-upgrade.mjs'), resolve(stage, 'scripts/skills-upgrade.mjs'));
   const catalog = JSON.parse(await readFile(resolve(sdlcRoot, 'skill-catalog.json'), 'utf8'));
   for (const resource of ['src/skills.mjs', 'skill-catalog.json', 'skills/audience-guidance/SKILL.md', 'skills/audience-guidance/sources.json', 'skills/repository-preparation/SKILL.md', ...catalog.files.map(file => file.path)]) {
@@ -115,7 +117,7 @@ try {
   await writeFile(resolve(stage, 'package.json'), `${JSON.stringify({
     name: `@juangcarmona/${name.toLowerCase()}`, private: true, type: 'module', engines: { node: '>=22' },
     scripts: { verify: 'node scripts/lighthouse.mjs verify && node scripts/verify-dotnet.mjs' },
-    devDependencies: Object.fromEntries(['@prodshape/cli', '@prodshape/core', '@arcshape/cli'].map(name => [name, cliPackage.dependencies[name]])),
+    devDependencies: Object.fromEntries(['@prodshape/cli', '@prodshape/core', '@arcshape/cli', 'markdownlint-cli2'].map(name => [name, cliPackage.dependencies[name]])),
   }, null, 2)}\n`);
   await writeFile(resolve(stage, 'README.md'), `# ${name}\n\nBackend seeded from Lighthouse ${cliPackage.version}. The Lighthouse-derived starter remains under Apache-2.0; preserve Lighthouse.LICENSE and Lighthouse.NOTICE. Bundled agent methods retain their per-directory MIT licenses. Your own application additions keep their own licensing decision.\n\nRun npm install --ignore-scripts. Review node scripts/lighthouse.mjs authorities --dry-run, then run node scripts/lighthouse.mjs authorities --apply to initialize PDaC v1alpha2 and architecture. Read docs/upgrades/pdac-v1alpha2.md before handling existing product content. Run dotnet restore ${name}.slnx, then npm run verify. Commit npm and NuGet lockfiles.\n\nStart dotnet run --project src/root/${name}.Api or the optional src/root/${name}.AppHost. Configure authentication using a trusted OIDC provider for manual API access. Test identities exist only in tests.\n\nThe sample catalog uses disposable in-memory storage. Add real persistence, data isolation, telemetry and deployment policy according to product requirements. Keep each command/query's endpoint, DTOs, validation and internal sealed handler together.\n`);
   await writeFile(resolve(stage, 'AGENTS.md'), `# ${name} engineering guidance\n\nUse the Lighthouse .NET profile from the pinned baseline revision. Keep Minimal API commands/queries as complete single-file slices. Handlers remain internal sealed and independent of HTTP. Modules use sibling Contracts assemblies. Run npm run verify.\n\nMaintain application and tooling source in this product. Preserve Lighthouse.LICENSE and Lighthouse.NOTICE for the Lighthouse-derived starter. Do not hand-edit LIGHTHOUSE.md. Record narrow, expiring exceptions for suppressed diagnostics.\n`);

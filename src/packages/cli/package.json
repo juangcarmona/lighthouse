@@ -21,10 +21,11 @@
   },
   "dependencies": {
     "@arcshape/cli": "0.4.0",
+    "@juangcarmona/lighthouse-sdlc": "0.34.0",
     "@juangcarmona/lighthouse-ui": "0.2.2",
     "@prodshape/cli": "0.26.1",
     "@prodshape/core": "0.25.0",
-    "@juangcarmona/lighthouse-sdlc": "0.34.0"
+    "markdownlint-cli2": "0.23.3"
   },
   "files": [
     "src/lighthouse.mjs",
@@ -43,7 +44,8 @@
     "github-profile.md",
     "LICENSE",
     "NOTICE",
-    "src/skills-upgrade.mjs"
+    "src/skills-upgrade.mjs",
+    "src/markdown.mjs"
   ],
   "bin": {
     "lighthouse": "./src/lighthouse.mjs"
