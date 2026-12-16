@@ -66,19 +66,23 @@ test('mandatory CI needs verified failure propagation through npm scripts', () =
 });
 
 test('unrelated optional job controls do not downgrade the matched required test job', async () => {
-  const source = `jobs:\n  repository:\n    steps:\n      - run: npm test\n  coverage:\n    continue-on-error: true\n    steps:\n      - shell: pwsh\n        run: npm run coverage\n`;
+  const source = `jobs:\n  repository:\n    steps:\n      - run: npm test\n  coverage:\n    continue-on-error: true\n    defaults:\n      run:\n        working-directory: packages/app\n    steps:\n      - shell: pwsh\n        working-directory: packages/coverage\n        run: npm run coverage\n`;
   const collected = await collectGithubTests(input, fixture({ workflowSource: source }));
   assert.equal(collected.observations[0].mode, 'blocking');
   assert.equal(collected.authority.enforcement.ci, true);
 });
 
-test('matched job or step opt-out and shell overrides remain report-only', async () => {
+test('matched job or step opt-out, shell and working-directory overrides remain report-only', async () => {
   const sources = [
     `jobs:\n  repository:\n    continue-on-error: true\n    steps:\n      - run: npm test\n`,
     `jobs:\n  repository:\n    steps:\n      - name: Run npm test\n        run: npm test\n        continue-on-error: true\n`,
     `defaults:\n  run:\n    shell: bash\njobs:\n  repository:\n    steps:\n      - run: npm test\n`,
     `jobs:\n  repository:\n    defaults:\n      run:\n        shell: pwsh\n    steps:\n      - run: npm test\n`,
     `jobs:\n  repository:\n    steps:\n      - run: npm test\n        shell: bash\n`,
+    `defaults:\n  run:\n    working-directory: packages/app\njobs:\n  repository:\n    steps:\n      - run: npm test\n`,
+    `jobs:\n  repository:\n    defaults:\n      run:\n        working-directory: packages/app\n    steps:\n      - run: npm test\n`,
+    `jobs:\n  repository:\n    steps:\n      - run: npm test\n        working-directory: packages/app\n`,
+    `jobs:\n  repository:\n    steps:\n      - run: npm test\n        working-directory: \${{ github.workspace }}/packages/app\n`,
     `jobs:\n  repository:\n    continue-on-error: \${{ always() }}\n    steps:\n      - run: npm test\n`,
   ];
   for (const workflowSource of sources) {

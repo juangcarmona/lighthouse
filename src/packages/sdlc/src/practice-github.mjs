@@ -69,7 +69,8 @@ function matchedWorkflowStep(workflowSource, jobName, stepName, command) {
   const matchingSteps = steps.filter(step => step && typeof step === 'object' && (step.name ?? (typeof step.run === 'string' ? 'Run ' + step.run : undefined)) === stepName);
   if (matchingSteps.length !== 1 || matchingSteps[0].run !== command) throw Error('The expected test command is not unique in the pinned workflow');
   const step = matchingSteps[0];
-  const controls = [workflow.defaults?.run?.shell, job.defaults?.run?.shell, step.shell];
+  const controls = [workflow.defaults?.run?.shell, job.defaults?.run?.shell, step.shell,
+    workflow.defaults?.run?.['working-directory'], job.defaults?.run?.['working-directory'], step['working-directory']];
   const continueOnError = [job['continue-on-error'], step['continue-on-error']];
   const ci = controls.every(value => value === undefined) && continueOnError.every(value => value === undefined || value === false);
   return { job, step, ci };
