@@ -92,11 +92,13 @@ test('known hard-wrapped prose fails local verification and publication, then pa
 test('invalid configuration and checker execution fail with actionable output', async t => {
   const root = await fixture(t);
   await applyMarkdown(root, await planMarkdown(root, '0.23.3'));
-  await writeFile(join(root, '.markdownlint-cli2.jsonc'), '{invalid');
+  await writeFile(join(root, '.markdownlint-cli2.jsonc'), '{"globs":["**/*.md"],"customRules":["missing.cjs"]}');
   const failed = await verifyMarkdown(root);
   assert.equal(failed.status, 'failed');
   assert.equal(failed.nextAction, 'npm run markdownlint');
   assert.match(failed.problems[0], /did not pass/);
+  await writeFile(join(root, '.markdownlint-cli2.jsonc'), await readFile(new URL('../packages/cli/assets/markdown/.markdownlint-cli2.jsonc', import.meta.url), 'utf8'));
+  assert.equal((await verifyMarkdown(root)).status, 'passed');
 });
 
 test('reconciliation preserves concurrent edits and refuses symlink destinations', async t => {
@@ -149,4 +151,64 @@ test('existing CLI2 YAML policy works unchanged locally and during publication',
   assert.equal(await readFile(join(root, '.markdownlint-cli2.yaml'), 'utf8'), config);
   assert.equal((await verifyMarkdown(root)).status, 'passed');
   await validatePublicationFiles(root, [{ path: 'chapter.md', content: '## Own heading\n' }]);
+});
+
+test('existing CLI2 policies without affirmative discovery globs block preview without changing policy', async t => {
+  const root = await fixture(t);
+  const cases = [
+    ['.markdownlint-cli2.jsonc', '{"config":{"default":true},"ignores":["**/node_modules/**"]}'],
+    ['.markdownlint-cli2.jsonc', '{"config":{"default":true},"globs":[]}'],
+    ['.markdownlint-cli2.jsonc', '{"config":{"default":true},"globs":["!**/node_modules/**"]}'],
+    ['.markdownlint-cli2.yaml', 'config:\n  default: true\nignores:\n  - "**/node_modules/**"\n'],
+    ['.markdownlint-cli2.yaml', 'config:\n  default: true\nglobs: []\n'],
+    ['.markdownlint-cli2.yaml', 'config:\n  default: true\nglobs:\n  - "!**/node_modules/**"\n']
+  ];
+  for (const [path, content] of cases) {
+    await writeFile(join(root, path), content);
+    const plan = await planMarkdown(root, '0.23.3');
+    assert.equal(plan.status, 'blocked', `${path}: ${content}`);
+    assert.match(plan.conflicts.join(' '), /reviewed positive Markdown glob/);
+    assert.ok(!plan.operations.some(operation => operation.path === path));
+    await assert.rejects(applyMarkdown(root, plan), /positive Markdown glob/);
+    assert.equal(await readFile(join(root, path), 'utf8'), content);
+    await rm(join(root, path));
+  }
+});
+
+test('reviewed positive glob keeps the existing CLI2 policy and exposes real lint failures', async t => {
+  const root = await fixture(t);
+  const policy = { config: { default: true, MD041: false }, ignores: ['**/node_modules/**'] };
+  await writeFile(join(root, '.markdownlint-cli2.jsonc'), `${JSON.stringify(policy)}\n`);
+  await writeFile(join(root, 'package.json'), JSON.stringify({ scripts: { markdownlint: 'npx -y markdownlint-cli2@0.23.3' } }));
+  const blocked = await planMarkdown(root, '0.23.3');
+  assert.equal(blocked.status, 'blocked');
+  assert.ok(!blocked.operations.some(operation => operation.path === '.markdownlint-cli2.jsonc'));
+  policy.globs = ['**/*.md'];
+  const reviewed = `${JSON.stringify(policy)}\n`;
+  await writeFile(join(root, '.markdownlint-cli2.jsonc'), reviewed);
+  const ready = await planMarkdown(root, '0.23.3');
+  assert.equal(ready.status, 'ready');
+  assert.ok(!ready.operations.some(operation => operation.path === '.markdownlint-cli2.jsonc'));
+  await applyMarkdown(root, ready);
+  await mkdir(join(root, '.lighthouse'), { recursive: true });
+  await writeFile(join(root, '.lighthouse/markdown.json'), '{"schemaVersion":1,"enabled":true}');
+  await writeFile(join(root, 'chapter.md'), '#Invalid heading\n');
+  const failed = await verifyMarkdown(root);
+  assert.equal(failed.status, 'failed');
+  assert.match(failed.problems[0], /MD018/);
+  await writeFile(join(root, 'chapter.md'), '# Valid heading\n');
+  assert.equal((await verifyMarkdown(root)).status, 'passed');
+  assert.equal(await readFile(join(root, '.markdownlint-cli2.jsonc'), 'utf8'), reviewed);
+});
+
+test('adopted verification fails closed if CLI2 discovery is removed after adoption', async t => {
+  const root = await fixture(t);
+  await applyMarkdown(root, await planMarkdown(root, '0.23.3'));
+  await mkdir(join(root, '.lighthouse'), { recursive: true });
+  await writeFile(join(root, '.lighthouse/markdown.json'), '{"schemaVersion":1,"enabled":true}');
+  await writeFile(join(root, '.markdownlint-cli2.jsonc'), '{"config":{"default":true},"ignores":["**/node_modules/**"]}');
+  const result = await verifyMarkdown(root);
+  assert.equal(result.status, 'failed');
+  assert.match(result.problems[0], /reviewed positive Markdown glob/);
+  assert.equal(result.nextAction, 'lighthouse reconcile --scope markdown');
 });

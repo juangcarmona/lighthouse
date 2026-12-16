@@ -39,6 +39,8 @@ Package updates can also change versioned foundation projections. If verificatio
 
 Existing rule files and working scripts are preserved. When only a `.markdownlint.json`, JSONC or YAML rule file exists, reconciliation adds a CLI2 file containing discovery globs and generated/build exclusions; it leaves the existing rule file intact. Review the proposed coverage before applying it. Reconciliation is idempotent and stops on conflicting files or symbolic links. Package edits detected during application stop the operation.
 
+An existing `.markdownlint-cli2.jsonc` or `.markdownlint-cli2.yaml` policy must declare at least one affirmative `globs` entry. Empty or exclusion-only discovery patterns can make the pinned command exit successfully without linting any files, so preview and verification stop until a maintainer adds a reviewed Markdown glob. Reconciliation preserves the policy file, including its rules and exclusions; it does not guess the intended coverage.
+
 The baseline requires this check and does not offer a decline switch. Missing `.lighthouse/markdown.json` means `unconfigured`, including repositories with older working scripts that have not completed adoption. A record with `schemaVersion: 1` and `enabled: true` declares adoption; it does not prove that lint passes. A declared policy with missing configuration, script or PR workflow is `failed`. A command that exits unsuccessfully is `failed`; a checker that cannot start is `unavailable`. Each failure includes a repair command. `verify --format json` exposes the result as `repository.markdown` and blocks foundation verification until it passes.
 
 ## Local, CI and publication
