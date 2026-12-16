@@ -25,7 +25,9 @@
     "@juangcarmona/lighthouse-ui": "0.2.2",
     "@prodshape/cli": "0.26.1",
     "@prodshape/core": "0.25.0",
-    "markdownlint-cli2": "0.23.3"
+    "markdownlint-cli2": "0.23.3",
+    "js-yaml": "5.4.3",
+    "jsonc-parser": "3.3.1"
   },
   "files": [
     "src/lighthouse.mjs",
