@@ -1,5 +1,25 @@
 # @juangcarmona/lighthouse
 
+## 0.16.0
+
+### Minor Changes
+
+- da7ef5b: <!-- markdownlint-disable MD041 -->
+
+  Require working Markdown verification during Lighthouse adoption. Preview and install the pinned markdownlint policy, preserve existing rules and scripts, and provide `lighthouse reconcile --scope markdown` for existing consumers. Run the adopted command during foundation verification and add a dedicated PR workflow. Report missing policy, broken commands and publisher incompatibility with concrete repairs.
+
+  Stop SDLC Markdown publication when the admitted repository has no lint command instead of silently skipping the check. Document the narrowly excluded ProductShape 0.26.1 generated README and keep team-authored product and architecture documents under lint.
+
+### Patch Changes
+
+- 16470c4: <!-- markdownlint-disable MD041 -->
+
+  Fail Markdown adoption and verification when an existing CLI2 configuration has no affirmative discovery globs. Preserve the adopter's rules and exclusions and require a reviewed glob before the pinned command can be accepted. Generated .NET projects include the JSONC and YAML parser dependencies needed by their copied Markdown verifier.
+
+- Updated dependencies [da7ef5b]
+- Updated dependencies [f463b43]
+  - @juangcarmona/lighthouse-sdlc@0.34.1
+
 ## 0.15.2
 
 ### Patch Changes

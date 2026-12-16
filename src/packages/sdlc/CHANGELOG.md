@@ -1,5 +1,21 @@
 # @juangcarmona/lighthouse-sdlc
 
+## 0.34.1
+
+### Patch Changes
+
+- da7ef5b: <!-- markdownlint-disable MD041 -->
+
+  Require working Markdown verification during Lighthouse adoption. Preview and install the pinned markdownlint policy, preserve existing rules and scripts, and provide `lighthouse reconcile --scope markdown` for existing consumers. Run the adopted command during foundation verification and add a dedicated PR workflow. Report missing policy, broken commands and publisher incompatibility with concrete repairs.
+
+  Stop SDLC Markdown publication when the admitted repository has no lint command instead of silently skipping the check. Document the narrowly excluded ProductShape 0.26.1 generated README and keep team-authored product and architecture documents under lint.
+
+- f463b43: <!-- markdownlint-disable MD041 -->
+
+  ## Scope practice CI enforcement to its workflow job
+
+  Scope GitHub practice CI enforcement checks to the matched workflow job and test step, parsing pinned YAML and failing closed on ambiguous identities.
+
 ## 0.34.0
 
 ### Minor Changes
