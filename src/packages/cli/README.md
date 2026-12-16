@@ -34,6 +34,12 @@ Initialization reports missing ProductShape and ArcShape authority inputs as ado
 
 Every adopter requires explicit PDaC `v1alpha2`, including when the public site is disabled. The required `foundation.pdac` check validates this contract separately from the provider package version. Follow the [reviewed migration guide](upgrades/pdac-v1alpha2.md) for existing models, active changes and citations; legacy or missing configuration cannot count as compliant adoption.
 
+## Markdown verification
+
+Initialization previews the pinned markdownlint dependency, default paragraph policy, configuration files and local, CI and publication commands. It preserves existing rule files and scripts and reports commands the publisher cannot recognize. Run `npm install --ignore-scripts` after applying the plan to update the lockfile. `lighthouse verify` executes `npm run markdownlint` and blocks on missing adoption, broken configuration or lint failures.
+
+For an existing adoption, including 0.15.2, install the release containing this change, preview `lighthouse reconcile --scope markdown`, then apply with `--apply`, install dependencies and run `lighthouse verify`. Markdown is required by the baseline; an absent adoption record is pending configuration. See [Markdown adoption](upgrades/markdown.md) for preserved custom policy, publisher repairs, generated-file ownership and the empty-directory acceptance command.
+
 ## New repository
 
 1. Install the harness and the profile artifacts required by the application.

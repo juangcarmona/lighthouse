@@ -174,7 +174,7 @@ test('legacy init JSON previews project the local plan and preserve target bytes
         assert.equal(result.status, 0, result.stderr);
         assert.equal(result.stderr, '');
         const report = JSON.parse(result.stdout);
-        assert.deepEqual(Object.keys(report).sort(), ['adoptionGaps', 'conflicts', 'manifest', 'operations', 'repository', 'schemaVersion', 'status']);
+        assert.deepEqual(Object.keys(report).sort(), ['adoptionGaps', 'conflicts', 'manifest', 'markdown', 'operations', 'repository', 'schemaVersion', 'status']);
         assert.equal(report.schemaVersion, 1);
         assert.equal(report.status, 'ready');
         assert.equal(report.manifest.product, 'Published delivery consumer');
@@ -656,6 +656,9 @@ test('existing-authority adoption validates providers, records only Lighthouse f
     await cp(join(process.cwd(), 'src/packages/ui/README.md'), join(dir, 'src/packages/ui/README.md'));
     await cp(join(process.cwd(), 'src/packages/ui/DESIGN.md'), join(dir, 'src/packages/ui/DESIGN.md'));
     await symlink(join(process.cwd(), 'node_modules'), join(dir, 'node_modules'), 'dir');
+    // This existing authority fixture keeps the source repository's adopted Markdown rules.
+    await cp(join(process.cwd(), '.markdownlint-cli2.jsonc'), join(dir, '.markdownlint-cli2.jsonc'));
+    await cp(join(process.cwd(), '.markdownlint-rules.cjs'), join(dir, '.markdownlint-rules.cjs'));
     assert.equal(run(dir, 'init', ['--name', 'Existing']).status, 0);
     const providerFiles = [
       'docs/product/model/requirements/functional/fr-verify-foundation.md',
@@ -1205,7 +1208,8 @@ test('verify JSON distinguishes managed projection drift', async () => {
     const managed = report.results.find((item) => item.id === 'repository.managed-projection');
     assert.equal(managed.status, 'drift');
     assert.match(managed.problems.join('\n'), /LIGHTHOUSE\.md has drifted/);
-    assert.deepEqual(report.blocking, ['repository.managed-projection']);
+    assert.deepEqual(report.blocking, ['repository.managed-projection', 'repository.markdown']);
+    assert.match(report.results.find(item => item.id === 'repository.markdown').problems.join(' '), /LIGHTHOUSE.md/);
   } finally { await rm(dir, { recursive: true, force: true }); }
 });
 

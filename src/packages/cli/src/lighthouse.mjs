@@ -12,6 +12,7 @@ import { readCommandAliases, verifyCommandAliases } from './aliases.mjs';
 import { githubProfileCommand, localGithubProfileStatus } from './github-profile.mjs';
 import { inspectProductContract, productSerialization } from './product-definition.mjs';
 import { isRetiredSkillPath, projectionPathProblem, retiredSkillChanges } from './skills-upgrade.mjs';
+import { planMarkdown, printMarkdownPlan, applyMarkdown, verifyMarkdown } from './markdown.mjs';
 let skillEntry;
 try { skillEntry = createRequire(import.meta.url).resolve('@juangcarmona/lighthouse-sdlc/skills'); }
 catch (error) { if (error.code !== 'MODULE_NOT_FOUND') throw error; }
@@ -80,7 +81,7 @@ const preSemanticWithoutUpgradePaths = preSemanticManagedPaths.slice(0, -1);
 const supportedProfiles = readProfileCatalog().profiles.map(({ id }) => id);
 const branchPattern = '^(feat|fix|docs|refactor|test|chore|build|ci|perf|revert)/[1-9]\\d*-[a-z0-9]+(?:-[a-z0-9]+)*$';
 const upgradeSchema = './node_modules/@juangcarmona/lighthouse/assets/schemas/lighthouse-upgrade.schema.json';
-const usage = 'Usage: lighthouse <init|aliases|create-dotnet|profiles|authorities|reconcile|upgrade|capabilities|verify> [--name <product>] [--plan-file <path>] [--profile <profile>] [--scope <harness|sdlc|all>] [--format <text|json>] [--adopt-existing] [--dry-run] [--apply]';
+const usage = 'Usage: lighthouse <init|aliases|create-dotnet|profiles|authorities|reconcile|upgrade|capabilities|verify> [--name <product>] [--plan-file <path>] [--profile <profile>] [--scope <harness|sdlc|all|markdown>] [--format <text|json>] [--adopt-existing] [--dry-run] [--apply]';
 
 const defaultRepository = () => ({
   layout: [...layout],
@@ -835,6 +836,7 @@ function printInitializationPlan(plan, result, format) {
     },
     operations: result.plan.operations.map(({ path, action }) => ({ path, action })),
     conflicts: result.plan.conflicts,
+    markdown: result.plan.markdown,
     productDefinition: result.plan.productDefinition,
     apply: 'lighthouse init --plan-file <path> --apply',
   };
@@ -844,6 +846,7 @@ function printInitializationPlan(plan, result, format) {
   }
   console.log('Lighthouse semantic initialization plan:');
   printProductContract(result.plan.productDefinition);
+  printMarkdownPlan(result.plan.markdown);
   console.log(`  product ${plan.product}`);
   console.log(`  intent ${plan.intent}`);
   console.log(`  application ${plan.application.shape} (${plan.application.stacks.join(', ') || 'no stack'})`);
@@ -902,6 +905,7 @@ async function initializeFromPlan(args, planFile) {
     return;
   }
   if (dryRun) return;
+  await applyMarkdown(root, initialization.plan.markdown);
   if (!existing) await writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, { flag: 'wx' });
   for (const operation of initialization.plan.operations.filter((item) => item.path.endsWith('/'))) await mkdir(resolve(root, operation.path), { recursive: true });
   const files = managedFiles(manifest);
@@ -948,7 +952,9 @@ async function planInitialization(manifest, manifestMissing) {
   }
   if (await exists(upgradeStatePath)) conflicts.push(`${upgradeStateRelative} already exists; refusing to overwrite it`);
   else operations.push({ path: upgradeStateRelative, action: 'create' });
-  return { operations, conflicts, productDefinition: await inspectProductContract(root, installedPackageVersion('@prodshape/cli', 'package.json')) };
+  const markdown = await planMarkdown(root, cliPackage.dependencies?.['markdownlint-cli2'] ?? cliPackage.devDependencies?.['markdownlint-cli2']);
+  conflicts.push(...markdown.conflicts);
+  return { operations, conflicts, markdown, productDefinition: await inspectProductContract(root, installedPackageVersion('@prodshape/cli', 'package.json')) };
 }
 
 async function planReconciliation(manifest) {
@@ -973,7 +979,9 @@ async function planReconciliation(manifest) {
   if (!(await exists(upgradeStatePath))) {
     operations.push({ path: upgradeStateRelative, action: 'create', content: `${JSON.stringify(upgradeState(manifest), null, 2)}\n` });
   }
-  return { operations, conflicts, productDefinition: await inspectProductContract(root, installedPackageVersion('@prodshape/cli', 'package.json')) };
+  const markdown = await planMarkdown(root, cliPackage.dependencies?.['markdownlint-cli2'] ?? cliPackage.devDependencies?.['markdownlint-cli2']);
+  conflicts.push(...markdown.conflicts);
+  return { operations, conflicts, markdown, productDefinition: await inspectProductContract(root, installedPackageVersion('@prodshape/cli', 'package.json')) };
 }
 
 function printProductContract(contract) {
@@ -985,6 +993,7 @@ function printProductContract(contract) {
 function printReconciliationPlan(plan) {
   console.log('Lighthouse reconciliation plan:');
   printProductContract(plan.productDefinition);
+  printMarkdownPlan(plan.markdown);
   for (const operation of plan.operations) console.log(`  ${operation.action} ${operation.path}`);
   for (const conflict of plan.conflicts) console.error(`  conflict ${conflict}`);
 }
@@ -1024,10 +1033,12 @@ async function initialize(args) {
       operations: plan.operations.map(({ path, action }) => ({ path, action })),
       conflicts: plan.conflicts,
       adoptionGaps,
+      markdown: plan.markdown,
     }, null, 2));
   } else {
     console.log('Lighthouse initialization plan:');
     printProductContract(plan.productDefinition);
+    printMarkdownPlan(plan.markdown);
     for (const operation of plan.operations) console.log(`  ${operation.action} ${operation.path}`);
     for (const conflict of plan.conflicts) console.error(`  conflict ${conflict}`);
     for (const gap of adoptionGaps) console.log(`  adoption gap ${gap.authority}: ${gap.nextAction}`);
@@ -1037,6 +1048,7 @@ async function initialize(args) {
     return;
   }
   if (plan.conflicts.length) throw new Error('Initialization stopped; resolve the reported conflicts and run lighthouse init again.');
+  await applyMarkdown(root, plan.markdown);
   if (manifestMissing) await writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, { flag: 'wx' });
   for (const operation of plan.operations.filter((item) => item.path.endsWith('/'))) {
     await mkdir(resolve(root, operation.path), { recursive: true });
@@ -1057,7 +1069,10 @@ async function reconcile(args) {
   if (!manifest) throw new Error('Cannot read lighthouse.json: file does not exist; run lighthouse init --name <product>.');
   const problems = validate(manifest);
   if (problems.length) throw new Error(problems.map((problem) => `Invalid lighthouse.json: ${problem}`).join('\n'));
-  const plan = await planReconciliation(manifest);
+  const scope = valueFromArgs(args, '--scope');
+  if (scope && scope !== 'markdown') throw Error('Reconciliation supports --scope markdown only.');
+  const markdown = scope ? await planMarkdown(root, cliPackage.dependencies?.['markdownlint-cli2'] ?? cliPackage.devDependencies?.['markdownlint-cli2']) : null;
+  const plan = scope ? { operations: [], conflicts: markdown.conflicts, markdown, productDefinition: await inspectProductContract(root, installedPackageVersion('@prodshape/cli', 'package.json')) } : await planReconciliation(manifest);
   if (formatFromArgs(args) === 'json' && args.includes('--apply')) throw new Error('--format json is available for reconciliation dry runs; omit it when applying.');
   if (formatFromArgs(args) === 'json') console.log(JSON.stringify({ ...plan, status: plan.conflicts.length ? 'blocked' : plan.productDefinition.status === 'passed' ? 'ready' : 'pending-adoption' }, null, 2));
   else printReconciliationPlan(plan);
@@ -1083,6 +1098,7 @@ async function reconcile(args) {
       throw error;
     }
   }
+  await applyMarkdown(root, plan.markdown);
   console.log('Reconciled missing Lighthouse-managed paths. Run lighthouse verify to check the complete projection.');
 }
 
@@ -1624,6 +1640,10 @@ async function verify(manifest, format = 'text') {
     });
     report.summary.unconfigured = (report.summary.unconfigured ?? 0) + (pending.length ? 1 : 0);
   }
+  const markdownResult = await verifyMarkdown(root);
+  report.results.push(markdownResult);
+  report.summary[markdownResult.status] = (report.summary[markdownResult.status] ?? 0) + 1;
+  if (markdownResult.status !== 'passed') { report.blocking.push(markdownResult.id); report.problems.push(...markdownResult.problems); }
   const githubProfileResult = await localGithubProfileStatus(root);
   report.results.push(githubProfileResult);
   report.summary[githubProfileResult.status] = (report.summary[githubProfileResult.status] ?? 0) + 1;
@@ -1919,12 +1939,12 @@ for (let index = 0; index < commandArgs.length; index += 1) {
     continue;
   }
   if (arg === '--scope') {
-    if (command !== 'upgrade' || !commandArgs[index + 1]) invalidArgument = true;
+    if (!['upgrade', 'reconcile'].includes(command) || !commandArgs[index + 1]) invalidArgument = true;
     else index += 1;
     continue;
   }
   if (arg.startsWith('--scope=') && arg.length > '--scope='.length) {
-    if (command !== 'upgrade') invalidArgument = true;
+    if (!['upgrade', 'reconcile'].includes(command)) invalidArgument = true;
     continue;
   }
   if (['--id', '--provider', '--repo', '--input', '--plan-file', '--authorize'].includes(arg)) {
