@@ -1,5 +1,4 @@
 import { execFile } from 'node:child_process';
-import { parseDocument } from 'yaml';
 import { githubRequest } from './github-profile.mjs';
 import { practiceCatalog } from './practice-catalog.mjs';
 import { observationPayload, practiceDigest, validatePracticeContext } from './practice-observation.mjs';
@@ -52,7 +51,9 @@ export function commandBlocksTestFailure(command, scripts = {}, visiting = new S
   return scripts[name].split('&&').some(part => commandBlocksTestFailure(part.trim(), scripts, next));
 }
 
-function matchedWorkflowStep(workflowSource, jobName, stepName, command) {
+async function matchedWorkflowStep(workflowSource, jobName, stepName, command) {
+  let parseDocument;
+  try { ({ parseDocument } = await import('yaml')); } catch { throw Error('Pinned workflow YAML parser unavailable'); }
   const document = parseDocument(workflowSource, { version: '1.2', uniqueKeys: true, strict: true });
   if (document.errors.length || document.warnings.length) throw Error('Pinned workflow YAML is ambiguous or invalid');
   let workflow;
@@ -89,7 +90,7 @@ export async function collectGithubTests({ context, runId, attempt, jobId, workf
   if (check.head_sha !== context.commit || check.app?.slug !== 'github-actions' || !Number.isSafeInteger(check.app.id)) throw Error('Native check is not GitHub Actions at the assessed commit');
   if (contents.encoding !== 'base64' || typeof contents.content !== 'string' || contents.size > 1048576) throw Error('Pinned workflow source unavailable');
   const workflowSource = Buffer.from(contents.content, 'base64').toString('utf8');
-  const sourceJob = matchedWorkflowStep(workflowSource, job.name, stepName, command);
+  const sourceJob = await matchedWorkflowStep(workflowSource, job.name, stepName, command);
   const steps = job.steps.filter(s => s.name === stepName);
   if (steps.length !== 1 || steps[0].status !== 'completed' || !steps[0].started_at || !steps[0].completed_at) throw Error('Native executed test step is unavailable or ambiguous');
   const step = steps[0], log = await readLog(`${base}/actions/jobs/${jobId}/logs`);
