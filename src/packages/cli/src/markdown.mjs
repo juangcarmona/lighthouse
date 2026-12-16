@@ -10,16 +10,27 @@ const publisherConfigs = new Set(['.markdownlint-cli2.jsonc', '.markdownlint-cli
 const repair = 'lighthouse reconcile --scope markdown';
 const versionFromCommand = command => typeof command === 'string' ? command.match(/^npx (?:-y|--yes) markdownlint-cli2@(\d+\.\d+\.\d+)$/)?.[1] : null;
 const cli2Configs = new Set(['.markdownlint-cli2.jsonc', '.markdownlint-cli2.yaml']);
-async function parseDiscoveryConfig(path, content) {
-  if (path.endsWith('.jsonc')) {
-    const { parse: parseJsonc, printParseErrorCode } = await import('jsonc-parser');
-    const errors = [];
-    const config = parseJsonc(content, errors, { allowTrailingComma: true });
-    if (errors.length) throw Error(`${path} has invalid JSONC: ${printParseErrorCode(errors[0].error)}.`);
-    return config;
+class MarkdownParserUnavailableError extends Error {
+  constructor() {
+    super('Markdown configuration parsers are unavailable; run npm install --ignore-scripts before verifying this project.');
+    this.name = 'MarkdownParserUnavailableError';
   }
-  const { load: loadYaml } = await import('js-yaml');
-  return loadYaml(content);
+}
+async function parseDiscoveryConfig(path, content) {
+  try {
+    if (path.endsWith('.jsonc')) {
+      const { parse: parseJsonc, printParseErrorCode } = await import('jsonc-parser');
+      const errors = [];
+      const config = parseJsonc(content, errors, { allowTrailingComma: true });
+      if (errors.length) throw Error(`${path} has invalid JSONC: ${printParseErrorCode(errors[0].error)}.`);
+      return config;
+    }
+    const { load: loadYaml } = await import('js-yaml');
+    return loadYaml(content);
+  } catch (error) {
+    if (error.code === 'ERR_MODULE_NOT_FOUND') throw new MarkdownParserUnavailableError();
+    throw error;
+  }
 }
 function hasAffirmativeGlobs(config) {
   return Array.isArray(config?.globs) && config.globs.some(glob => typeof glob === 'string' && glob.trim() !== '' && !glob.trim().startsWith('!'));
@@ -32,7 +43,10 @@ async function discoveryProblems(root, configs) {
     try {
       const config = await parseDiscoveryConfig(name, await read(root, name));
       if (!hasAffirmativeGlobs(config)) problems.push(`${name} must declare at least one affirmative globs entry to select Markdown files`);
-    } catch (error) { problems.push(error.message); }
+    } catch (error) {
+      if (error instanceof MarkdownParserUnavailableError) throw error;
+      problems.push(error.message);
+    }
   }
   return problems;
 }
@@ -90,7 +104,12 @@ export async function planMarkdown(root, version) {
     else for (const name of ['.markdownlint-cli2.jsonc', '.markdownlint-rules.cjs']) await add(name, await readFile(new URL(`../assets/markdown/${name}`, import.meta.url), 'utf8'));
   }
   if (configs.some(name => cli2Configs.has(name))) {
-    for (const problem of await discoveryProblems(root, configs)) conflicts.push(`Markdown discovery needs review: ${problem}. Add a reviewed positive Markdown glob, such as "**/*.md", without changing the existing rules or exclusions, then rerun the preview.`);
+    try {
+      for (const problem of await discoveryProblems(root, configs)) conflicts.push(`Markdown discovery needs review: ${problem}. Add a reviewed positive Markdown glob, such as "**/*.md", without changing the existing rules or exclusions, then rerun the preview.`);
+    } catch (error) {
+      if (!(error instanceof MarkdownParserUnavailableError)) throw error;
+      conflicts.push(error.message);
+    }
   }
   if (configs.length && !configs.some(name => name.startsWith('.markdownlint-cli2.'))) {
     await add('.markdownlint-cli2.jsonc', `${JSON.stringify({ globs: ['**/*.md'], ignores: ['**/node_modules/**', '**/bin/**', '**/obj/**', '**/dist/**', '.agents/**'] }, null, 2)}\n`);
@@ -145,7 +164,12 @@ export async function verifyMarkdown(root) {
       existingConfigs.push(name);
     }
     if (!configured) return reject('failed', `no Markdown configuration exists; run ${repair} then apply the reviewed plan.`);
-    const discovery = await discoveryProblems(root, existingConfigs);
+    let discovery;
+    try { discovery = await discoveryProblems(root, existingConfigs); }
+    catch (error) {
+      if (!(error instanceof MarkdownParserUnavailableError)) throw error;
+      return { ...reject('unavailable', error.message), nextAction: 'npm install --ignore-scripts' };
+    }
     if (discovery.length) return reject('failed', `Markdown discovery needs review: ${discovery.join('; ')}. Add a reviewed positive Markdown glob, such as "**/*.md", without changing the existing rules or exclusions.`);
     if (await read(root, workflowPath) !== workflow) return reject('failed', `the Markdown PR workflow is missing or differs; run ${repair} for a repair.`);
     const execution = spawnSync('npm', ['run', 'markdownlint'], { cwd: root, encoding: 'utf8', timeout: 120000, maxBuffer: 1024 * 1024 });

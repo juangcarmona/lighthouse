@@ -21,6 +21,8 @@ test('creator seeds an independent product and refuses an occupied target', asyn
     assert.equal(packageJson.license, undefined);
     assert.equal(packageJson.devDependencies['@prodshape/cli'], '0.26.1');
     assert.equal(packageJson.devDependencies['@prodshape/core'], '0.25.0');
+    assert.equal(packageJson.devDependencies['js-yaml'], '5.4.3');
+    assert.equal(packageJson.devDependencies['jsonc-parser'], '3.3.1');
     assert.match(await readFile(resolve(target, 'README.md'), 'utf8'), /authorities --apply/);
     await access(resolve(target, 'docs/upgrades/pdac-v1alpha2.md'));
     const solution = await readFile(resolve(target, 'Workshop.slnx'), 'utf8');
@@ -66,6 +68,8 @@ test('packaged creator seeds the profile assets and verifier without remote writ
     assert.equal(packageJson.license, undefined);
     assert.equal(packageJson.devDependencies['@prodshape/cli'], '0.26.1');
     assert.equal(packageJson.devDependencies['@prodshape/core'], '0.25.0');
+    assert.equal(packageJson.devDependencies['js-yaml'], '5.4.3');
+    assert.equal(packageJson.devDependencies['jsonc-parser'], '3.3.1');
     assert.match(await readFile(resolve(target, 'README.md'), 'utf8'), /authorities --apply/);
     assert.match(await readFile(resolve(target, '.github/workflows/ci.yml'), 'utf8'), /npm ci --ignore-scripts/);
     await access(resolve(target, 'docs/upgrades/pdac-v1alpha2.md'));
@@ -76,6 +80,16 @@ test('packaged creator seeds the profile assets and verifier without remote writ
     await access(resolve(target));
     const verify = spawnSync(process.execPath, [resolve(target, 'scripts/lighthouse.mjs'), 'verify', '--format', 'json'], { cwd: target, encoding: 'utf8' });
     assert.equal(verify.status, 1, `${verify.stdout}\n${verify.stderr}`);
-    assert.deepEqual(JSON.parse(verify.stdout).blocking, ['foundation.pdac']);
+    const beforeInstall = JSON.parse(verify.stdout);
+    assert.deepEqual(beforeInstall.blocking, ['foundation.pdac', 'repository.markdown']);
+    assert.equal(beforeInstall.results.find(item => item.id === 'repository.markdown').status, 'unavailable');
+    assert.match(beforeInstall.results.find(item => item.id === 'repository.markdown').nextAction, /npm install --ignore-scripts/);
+    const install = spawnSync('npm', ['install', '--ignore-scripts'], { cwd: target, encoding: 'utf8', timeout: 120000, maxBuffer: 1024 * 1024 });
+    assert.equal(install.status, 0, `${install.stdout}\n${install.stderr}`);
+    const afterInstall = spawnSync(process.execPath, [resolve(target, 'scripts/lighthouse.mjs'), 'verify', '--format', 'json'], { cwd: target, encoding: 'utf8' });
+    assert.equal(afterInstall.status, 1, `${afterInstall.stdout}\n${afterInstall.stderr}`);
+    const afterInstallResult = JSON.parse(afterInstall.stdout);
+    assert.deepEqual(afterInstallResult.blocking, ['foundation.pdac']);
+    assert.equal(afterInstallResult.results.find(item => item.id === 'repository.markdown').status, 'passed');
   } finally { await rm(parent, { recursive: true, force: true }); }
 });
