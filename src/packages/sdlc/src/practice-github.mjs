@@ -1,4 +1,5 @@
 import { execFile } from 'node:child_process';
+import { parseDocument } from 'yaml';
 import { githubRequest } from './github-profile.mjs';
 import { practiceCatalog } from './practice-catalog.mjs';
 import { observationPayload, practiceDigest, validatePracticeContext } from './practice-observation.mjs';
@@ -51,6 +52,29 @@ export function commandBlocksTestFailure(command, scripts = {}, visiting = new S
   return scripts[name].split('&&').some(part => commandBlocksTestFailure(part.trim(), scripts, next));
 }
 
+function matchedWorkflowStep(workflowSource, jobName, stepName, command) {
+  const document = parseDocument(workflowSource, { version: '1.2', uniqueKeys: true, strict: true });
+  if (document.errors.length || document.warnings.length) throw Error('Pinned workflow YAML is ambiguous or invalid');
+  let workflow;
+  try { workflow = document.toJS({ maxAliasCount: 0 }); } catch { throw Error('Pinned workflow YAML contains unsupported aliases'); }
+  if (!workflow || typeof workflow !== 'object' || Array.isArray(workflow) || !workflow.jobs || typeof workflow.jobs !== 'object' || Array.isArray(workflow.jobs)) throw Error('Pinned workflow jobs are unavailable');
+  const jobs = Object.entries(workflow.jobs);
+  if (jobs.some(([id, job]) => typeof id !== 'string' || id.includes('${{') || job?.name?.includes?.('${{'))) throw Error('Dynamic workflow job identity is unsupported');
+  const matches = jobs.filter(([id, job]) => (job?.name ?? id) === jobName);
+  if (matches.length !== 1) throw Error('The native job does not uniquely match pinned workflow source');
+  const [, job] = matches[0];
+  if (!Array.isArray(job.steps)) throw Error('Pinned workflow job steps are unavailable');
+  const steps = job.steps;
+  if (steps.some(step => step?.name?.includes?.('${{'))) throw Error('Dynamic workflow step identity is unsupported');
+  const matchingSteps = steps.filter(step => step && typeof step === 'object' && (step.name ?? (typeof step.run === 'string' ? 'Run ' + step.run : undefined)) === stepName);
+  if (matchingSteps.length !== 1 || matchingSteps[0].run !== command) throw Error('The expected test command is not unique in the pinned workflow');
+  const step = matchingSteps[0];
+  const controls = [workflow.defaults?.run?.shell, job.defaults?.run?.shell, step.shell];
+  const continueOnError = [job['continue-on-error'], step['continue-on-error']];
+  const ci = controls.every(value => value === undefined) && continueOnError.every(value => value === undefined || value === false);
+  return { job, step, ci };
+}
+
 export async function collectGithubTests({ context, runId, attempt, jobId, workflow, stepName, command }, { request = githubRequest, readLog = githubPracticeLog } = {}) {
   const errors = validatePracticeContext(context);
   if (errors.length) throw Error(errors.join('; '));
@@ -64,11 +88,7 @@ export async function collectGithubTests({ context, runId, attempt, jobId, workf
   if (check.head_sha !== context.commit || check.app?.slug !== 'github-actions' || !Number.isSafeInteger(check.app.id)) throw Error('Native check is not GitHub Actions at the assessed commit');
   if (contents.encoding !== 'base64' || typeof contents.content !== 'string' || contents.size > 1048576) throw Error('Pinned workflow source unavailable');
   const workflowSource = Buffer.from(contents.content, 'base64').toString('utf8');
-  const commandLines = workflowSource.split('\n').filter(line => line.trim() === 'run: ' + command || line.trim() === '- run: ' + command);
-  const lines = workflowSource.split('\n'), commandIndex = lines.indexOf(commandLines[0]);
-  const namedStep = commandIndex > 0 && lines[commandIndex - 1].trim() === '- name: ' + stepName;
-  const unnamedStep = commandLines[0]?.trim() === '- run: ' + command && stepName === 'Run ' + command;
-  if (commandLines.length !== 1 || !(namedStep || unnamedStep)) throw Error('The expected test command is not unique in the pinned workflow');
+  const sourceJob = matchedWorkflowStep(workflowSource, job.name, stepName, command);
   const steps = job.steps.filter(s => s.name === stepName);
   if (steps.length !== 1 || steps[0].status !== 'completed' || !steps[0].started_at || !steps[0].completed_at) throw Error('Native executed test step is unavailable or ambiguous');
   const step = steps[0], log = await readLog(`${base}/actions/jobs/${jobId}/logs`);
@@ -81,7 +101,7 @@ export async function collectGithubTests({ context, runId, attempt, jobId, workf
       if (manifest.encoding === 'base64' && manifest.size < 1048576) scripts = JSON.parse(Buffer.from(manifest.content, 'base64').toString('utf8')).scripts ?? {};
     } catch { /* Unknown script propagation cannot establish blocking CI. */ }
   }
-  const ci = !/continue-on-error\s*:|shell\s*:/.test(workflowSource) && commandBlocksTestFailure(command, scripts);
+  const ci = sourceJob.ci && commandBlocksTestFailure(command, scripts);
   const enforcement = { ...await mergeEnforcement(repo.full_name, context.ref.replace(/^refs\/heads\//, ''), job.name, check.app.id, request), ci };
   const url = `https://github.com/${repo.full_name}/actions/runs/${runId}/attempts/${attempt}#job-${jobId}`;
   const observation = { schemaVersion: 1, catalogVersion: practiceCatalog.version, definitionVersion: practiceCatalog.version, practice: 'tests',
