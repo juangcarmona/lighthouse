@@ -258,3 +258,11 @@ test('installation rejects mismatched, incomplete, duplicate and unsafe evidence
     await assert.rejects(installProductEvidence(f.input, f.source, mode === 'baseline' ? 'b'.repeat(64) : f.index.baselineDigest), /index is invalid|inventory is invalid|unsafe/);
   }
 });
+
+
+test('scope text rejects unbounded issue text and nesting', () => {
+  assert.throws(() => productEvidenceScopeText({ issue: { body: 'x'.repeat(2 * 1024 * 1024 + 1) } }), /authenticated input text exceeds bounds/);
+  let value = 'ACT-TEST';
+  for (let i = 0; i < 66; i++) value = { nested: value };
+  assert.throws(() => productEvidenceScopeText(value), /nesting or inventory exceeds bounds/);
+});
