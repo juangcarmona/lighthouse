@@ -11,7 +11,7 @@ import { retainVisualEvidence } from './visual-evidence.mjs';
 import { renderVisualProposal, captureVisualProduct } from './visual-render.mjs';
 import { createRequire } from 'node:module';
 import { synchronizedSource, synchronizationDigest } from './source-sync.mjs';
-import { sourceFiles, collectChanges, isVerificationOnlyCorrection, materializeCandidate, validateChanges, changesDigest, withinScope } from './implementation.mjs';
+import { MAX_SOURCE_FILES, sourceFiles, collectChanges, isVerificationOnlyCorrection, materializeCandidate, validateChanges, changesDigest, withinScope } from './implementation.mjs';
 import { validateInstructionReview } from './change-continuity.mjs';
 import { candidateOrigin, prepareImplementationWorkspace, copyEvidence, runImplementationChecks, restoreWorkspaceOwnership, scratchArgs } from './implementation-runtime.mjs';
 import { validateStageEnvelope } from './host-contract.mjs';
@@ -62,7 +62,7 @@ export function redactLog(text) {
 }
 export async function snapshotSource(root, destination) {
   const files = execFileSync('git', ['-C', root, 'ls-files', '-z'], { encoding: 'utf8' }).split('\0').filter(Boolean);
-  if (files.length > 5000) throw Error('Source snapshot exceeds file bound');
+  if (files.length > MAX_SOURCE_FILES) throw Error('Source snapshot exceeds file bound');
   let bytes = 0;
   for (const file of files) {
     if (file.split('/').some(part => part === '..' || part === '.git') || file.startsWith('/')) throw Error('Unsafe source path');
