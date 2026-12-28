@@ -59,3 +59,20 @@ test('committed, working-tree and hidden-index tampering cannot redefine the adm
     } finally { await rm(root, { recursive: true, force: true }); }
   });
 });
+
+
+test('admits and authenticates a committed source with more than 5000 files', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'lighthouse-large-source-'));
+  const git = args => execFileSync('git', ['-C', root, ...args], { encoding: 'utf8', env: { ...process.env, GIT_AUTHOR_NAME: 'Fixture', GIT_AUTHOR_EMAIL: 'fixture@localhost', GIT_COMMITTER_NAME: 'Fixture', GIT_COMMITTER_EMAIL: 'fixture@localhost' } });
+  try {
+    for (let i = 0; i < 5001; i++) await writeFile(join(root, `file-${i}.txt`), 'fixture');
+    git(['init', '--template=', '--initial-branch=main']); git(['add', '.']); git(['commit', '-qm', 'Large admitted source']);
+    const revision = git(['rev-parse', 'HEAD']).trim();
+    assert.equal((await committedSource(root, revision)).size, 5001);
+    await writeFile(join(root, 'file-5000.txt'), 'modified');
+    await assert.rejects(committedSource(root, revision), /Working source differs from the admitted revision/);
+    for (let i = 5001; i <= 10000; i++) await writeFile(join(root, `file-${i}.txt`), 'fixture');
+    git(['add', '.']); git(['commit', '-qm', 'Exceed the inventory limit']);
+    await assert.rejects(committedSource(root, git(['rev-parse', 'HEAD']).trim()), /Admitted source inventory exceeds bounds/);
+  } finally { await rm(root, { recursive: true, force: true }); }
+});
