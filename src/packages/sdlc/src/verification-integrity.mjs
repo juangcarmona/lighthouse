@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { sourceFiles, validateImplementationPolicy } from './implementation.mjs';
+import { MAX_SOURCE_FILES, sourceFiles, validateImplementationPolicy } from './implementation.mjs';
 
 const hash = value => createHash('sha256').update(value).digest('hex');
 const contains = (prefix, path) => prefix.endsWith('/') ? path.startsWith(prefix) : prefix === path;
@@ -12,7 +12,7 @@ export async function committedSource(root, revision) {
   const git = args => execFileSync('git', ['-C', root, ...args], { encoding: 'utf8', maxBuffer: 4 * 1024 * 1024 });
   if (!/^[a-f0-9]{40}$/.test(revision ?? '') || git(['rev-parse', 'HEAD']).trim() !== revision) throw Error('Source checkout does not match the admitted revision');
   const entries = git(['ls-tree', '-rz', '--full-tree', revision]).split('\0').filter(Boolean);
-  if (entries.length > 5000) throw Error('Admitted source inventory exceeds bounds');
+  if (entries.length > MAX_SOURCE_FILES) throw Error('Admitted source inventory exceeds bounds');
   const tracked = new Map(entries.map(entry => {
     const match = entry.match(/^(100644|100755|120000) blob ([a-f0-9]{40})\t(.+)$/s);
     if (!match) throw Error('Admitted source contains an unsupported member');

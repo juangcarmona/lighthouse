@@ -96,6 +96,8 @@ export async function loadImplementationSeed(api, policy, revision) {
 }
 
 // Honor Git ignores for new output without hiding tracked edits or following source links.
+export const MAX_SOURCE_FILES = 10000;
+
 export async function sourceFiles(root, baseline) {
   const metadata = baseline ? await mkdtemp(join(tmpdir(), 'lighthouse-ignore-')) : null;
   const gitEnv = { ...process.env, GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_COUNT: '0' };
@@ -126,7 +128,7 @@ export async function sourceFiles(root, baseline) {
       if (stat.isDirectory()) await visit(target, path);
       else {
         bytes += stat.size;
-        if (bytes > 64 * 1024 * 1024 || files.size >= 5000) throw Error('Implementation source exceeds bounds');
+        if (bytes > 64 * 1024 * 1024 || files.size >= MAX_SOURCE_FILES) throw Error('Implementation source exceeds bounds');
         files.set(path, { content: await readFile(target), mode: stat.mode & 0o111 ? '100755' : '100644' });
       }
     }
