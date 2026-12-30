@@ -68,7 +68,7 @@ export function inspectOwnedGitWorktree(journal) {
     const entry = entries.map(value => value.split('\0')).find(fields => fields.includes(`worktree ${record.path}`));
     const problems = [];
     if (!entry || entry.some(field => field === 'locked' || field.startsWith('locked ') || field === 'prunable' || field.startsWith('prunable '))) problems.push('Worktree is missing, locked or prunable');
-    if (git(record.path, 'status', '--porcelain=v1', '-z', '--untracked-files=all', '--ignore-submodules=none')) problems.push('Worktree contains local or untracked changes');
+    if (git(record.path, 'status', '--porcelain=v1', '-z', '--untracked-files=all', '--ignored=matching', '--ignore-submodules=none')) problems.push('Worktree contains local, untracked or ignored files; preserve until ownership is established');
     const head = git(record.path, 'rev-parse', '--verify', 'HEAD');
     if (!/^[a-f0-9]{40,64}$/.test(head)) problems.push('Worktree head is unavailable');
     for (const name of ['index.lock', 'HEAD.lock', 'MERGE_HEAD', 'CHERRY_PICK_HEAD', 'REVERT_HEAD', 'rebase-merge', 'rebase-apply', 'sequencer']) {

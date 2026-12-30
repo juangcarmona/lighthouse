@@ -20,6 +20,13 @@ test('only an allocated task worktree with unchanged filesystem identity is reco
     writeFileSync(join(task.path, 'untracked'), 'not disposable');
     assert.equal(inspectOwnedGitWorktree(task.journal).valid, false);
     rmSync(join(task.path, 'untracked'));
+    writeFileSync(join(task.path, '.gitignore'), 'scratch/\n');
+    git(task.path, 'add', '.gitignore');
+    git(task.path, 'commit', '-m', 'ignore scratch');
+    mkdirSync(join(task.path, 'scratch'));
+    writeFileSync(join(task.path, 'scratch', 'data'), 'preserve');
+    assert.equal(inspectOwnedGitWorktree(task.journal).valid, false);
+    rmSync(join(task.path, 'scratch'), { recursive: true });
     git(repo, 'worktree', 'lock', task.path);
     assert.equal(inspectOwnedGitWorktree(task.journal).valid, false);
     git(repo, 'worktree', 'unlock', task.path);
