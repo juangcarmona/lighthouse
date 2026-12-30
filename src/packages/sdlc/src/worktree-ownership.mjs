@@ -31,7 +31,7 @@ export function createOwnedWorktree({ repository, parent, journalDirectory, bran
   const repo = realpathSync(repository);
   if (repo !== resolve(repository) || git(repo, 'rev-parse', '--show-toplevel') !== repo) throw Error('Repository root must be canonical');
   safeDirectory(parent);
-  mkdirSync(journalDirectory, { recursive: true, mode: 0o700 });
+  // The host provisions this directory before granting access to the task.
   const journalStat = safeDirectory(journalDirectory);
   if ((journalStat.mode & 0o077) !== 0) throw Error('Journal directory must be private');
   const id = randomUUID(), path = resolve(parent, `lighthouse-task-${id}`), journal = resolve(journalDirectory, `${id}.json`);

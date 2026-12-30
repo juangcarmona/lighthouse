@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, rmSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, rmSync, readFileSync, writeFileSync, symlinkSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -10,7 +10,7 @@ const git = (cwd, ...args) => execFileSync('git', args, { cwd, encoding: 'utf8',
 test('only an allocated task worktree with unchanged filesystem identity is recognized', () => {
   const root = mkdtempSync(join(tmpdir(), 'lighthouse-owned-'));
   const repo = join(root, 'repo'), parent = join(root, 'tasks'), journals = join(root, 'journals');
-  mkdirSync(repo); mkdirSync(parent);
+  mkdirSync(repo); mkdirSync(parent); mkdirSync(journals, { mode: 0o700 });
   try {
     git(repo, 'init'); git(repo, 'config', 'user.email', 'test@example.invalid'); git(repo, 'config', 'user.name', 'Test');
     writeFileSync(join(repo, 'tracked'), 'original'); git(repo, 'add', 'tracked'); git(repo, 'commit', '-m', 'initial');
@@ -43,5 +43,21 @@ test('only an allocated task worktree with unchanged filesystem identity is reco
     writeFileSync(task.journal, JSON.stringify(record));
     assert.equal(inspectOwnedWorktree(task.journal).valid, false);
     git(repo, 'worktree', 'remove', task.path);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('creation refuses an unprovisioned or linked journal directory', () => {
+  const root = mkdtempSync(join(tmpdir(), 'worktree-journal-'));
+  const repo = join(root, 'repo'), parent = join(root, 'tasks'), outside = join(root, 'outside');
+  mkdirSync(repo); mkdirSync(parent); mkdirSync(outside);
+  try {
+    git(repo, 'init'); git(repo, 'config', 'user.email', 'test@example.invalid'); git(repo, 'config', 'user.name', 'Test');
+    writeFileSync(join(repo, 'tracked'), 'original'); git(repo, 'add', 'tracked'); git(repo, 'commit', '-m', 'initial');
+    const request = { repository: repo, parent, branch: 'task/test', startPoint: git(repo, 'rev-parse', 'HEAD'), task: 'test-1' };
+    assert.throws(() => createOwnedWorktree({ ...request, journalDirectory: join(root, 'missing') }));
+    assert.equal(existsSync(join(root, 'missing')), false);
+    symlinkSync(outside, join(root, 'link'));
+    assert.throws(() => createOwnedWorktree({ ...request, journalDirectory: join(root, 'link') }));
+    assert.deepEqual(git(repo, 'worktree', 'list', '--porcelain').split('worktree ').length - 1, 1);
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
