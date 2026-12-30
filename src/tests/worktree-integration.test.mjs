@@ -23,3 +23,11 @@ test('rejects missing or mismatched integration evidence', () => {
   assert.equal(verifyWorktreeIntegration(expected, { ...repository, id: 99 }, pull()).valid, false);
   assert.equal(verifyWorktreeIntegration(expected, null, null).valid, false);
 });
+
+test('requires current provider evidence that the merge remains on the target branch', async () => {
+  const { observeWorktreeIntegration } = await import('../packages/sdlc/src/worktree-integration.mjs');
+  const read = async path => path.endsWith('/pulls/7') ? pull() : path.includes('/compare/') ? { status: 'ahead' } : repository;
+  assert.equal((await observeWorktreeIntegration(expected, read)).valid, true);
+  assert.equal((await observeWorktreeIntegration(expected, async path => path.includes('/compare/') ? { status: 'diverged' } : read(path))).valid, false);
+  assert.equal((await observeWorktreeIntegration(expected, async () => { throw Error('offline'); })).valid, false);
+});

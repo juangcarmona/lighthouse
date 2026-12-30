@@ -17,3 +17,22 @@ export function verifyWorktreeIntegration(expected, repository, pull) {
   if (!Number.isSafeInteger(pull?.head?.repo?.id) || pull.head.repo.id !== expected.repositoryId) problems.push('Pull request head repository does not match');
   return { valid: problems.length === 0, problems };
 }
+
+// The caller must re-observe immediately before disposal; a saved result is not authority.
+export async function observeWorktreeIntegration(expected, read) {
+  const initial = verifyWorktreeIntegration(expected, null, null);
+  if (initial.problems.includes('Integration request is incomplete or invalid')) return initial;
+  try {
+    const [repository, pull] = await Promise.all([
+      read(`repos/${expected.repository}`),
+      read(`repos/${expected.repository}/pulls/${expected.pullNumber}`),
+    ]);
+    const result = verifyWorktreeIntegration(expected, repository, pull);
+    if (!result.valid) return result;
+    const comparison = await read(`repos/${expected.repository}/compare/${pull.merge_commit_sha}...${encodeURIComponent(expected.base)}`);
+    if (!['ahead', 'identical'].includes(comparison?.status)) return { valid: false, problems: ['Merge commit is not verified on the target branch'] };
+    return { valid: true, problems: [] };
+  } catch {
+    return { valid: false, problems: ['Integration evidence is unavailable'] };
+  }
+}
