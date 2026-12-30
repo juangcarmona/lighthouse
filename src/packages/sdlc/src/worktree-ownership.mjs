@@ -58,3 +58,24 @@ export function inspectOwnedWorktree(journal) {
     return { valid: true, record };
   } catch { return { valid: false, reason: 'Worktree ownership is unknown or changed; preserve it' }; }
 }
+
+export function inspectOwnedGitWorktree(journal) {
+  const ownership = inspectOwnedWorktree(journal);
+  if (!ownership.valid) return { valid: false, problems: [ownership.reason] };
+  try {
+    const { record } = ownership;
+    const entries = git(record.repository, 'worktree', 'list', '--porcelain', '-z').split('\0\0');
+    const entry = entries.map(value => value.split('\0')).find(fields => fields.includes(`worktree ${record.path}`));
+    const problems = [];
+    if (!entry || entry.some(field => field === 'locked' || field.startsWith('locked ') || field === 'prunable' || field.startsWith('prunable '))) problems.push('Worktree is missing, locked or prunable');
+    if (git(record.path, 'status', '--porcelain=v1', '-z', '--untracked-files=all', '--ignore-submodules=none')) problems.push('Worktree contains local or untracked changes');
+    const head = git(record.path, 'rev-parse', '--verify', 'HEAD');
+    if (!/^[a-f0-9]{40,64}$/.test(head)) problems.push('Worktree head is unavailable');
+    for (const name of ['index.lock', 'HEAD.lock', 'MERGE_HEAD', 'CHERRY_PICK_HEAD', 'REVERT_HEAD', 'rebase-merge', 'rebase-apply', 'sequencer']) {
+      const target = resolve(record.path, git(record.path, 'rev-parse', '--git-path', name));
+      try { lstatSync(target); problems.push(`Git operation or lock present: ${name}`); }
+      catch (error) { if (error.code !== 'ENOENT') problems.push(`Git operation state unavailable: ${name}`); }
+    }
+    return { valid: problems.length === 0, problems, head, record };
+  } catch { return { valid: false, problems: ['Worktree Git state is unavailable'] }; }
+}

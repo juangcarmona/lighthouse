@@ -4,7 +4,7 @@ import { mkdtempSync, mkdirSync, rmSync, readFileSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { createOwnedWorktree, inspectOwnedWorktree } from '../packages/sdlc/src/worktree-ownership.mjs';
+import { createOwnedWorktree, inspectOwnedWorktree, inspectOwnedGitWorktree } from '../packages/sdlc/src/worktree-ownership.mjs';
 
 const git = (cwd, ...args) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 test('only an allocated task worktree with unchanged filesystem identity is recognized', () => {
@@ -16,6 +16,13 @@ test('only an allocated task worktree with unchanged filesystem identity is reco
     writeFileSync(join(repo, 'tracked'), 'original'); git(repo, 'add', 'tracked'); git(repo, 'commit', '-m', 'initial');
     const task = createOwnedWorktree({ repository: repo, parent, journalDirectory: journals, branch: 'task/test', startPoint: git(repo, 'rev-parse', 'HEAD'), task: 'test-1' });
     assert.equal(inspectOwnedWorktree(task.journal).valid, true);
+    assert.equal(inspectOwnedGitWorktree(task.journal).valid, true);
+    writeFileSync(join(task.path, 'untracked'), 'not disposable');
+    assert.equal(inspectOwnedGitWorktree(task.journal).valid, false);
+    rmSync(join(task.path, 'untracked'));
+    git(repo, 'worktree', 'lock', task.path);
+    assert.equal(inspectOwnedGitWorktree(task.journal).valid, false);
+    git(repo, 'worktree', 'unlock', task.path);
     const record = JSON.parse(readFileSync(task.journal, 'utf8'));
     record.rootIdentity.ino++;
     writeFileSync(task.journal, JSON.stringify(record));
