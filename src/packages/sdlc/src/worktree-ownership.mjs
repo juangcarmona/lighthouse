@@ -13,7 +13,11 @@ function persist(path, value, create = false) {
   const parent = openSync(dirname(path), 'r');
   try { fsyncSync(parent); } finally { closeSync(parent); }
 }
-function identity(stat) { return { dev: stat.dev, ino: stat.ino }; }
+function identity(stat) {
+  if (!Number.isFinite(stat.birthtimeMs) || stat.birthtimeMs <= 0) throw Error('Filesystem birth time is unavailable');
+  return { dev: stat.dev, ino: stat.ino, birthtimeMs: stat.birthtimeMs };
+}
+const sameIdentity = (stat, expected) => Number.isFinite(expected?.birthtimeMs) && expected.birthtimeMs > 0 && stat.dev === expected.dev && stat.ino === expected.ino && stat.birthtimeMs === expected.birthtimeMs;
 function safeDirectory(path) {
   if (!isAbsolute(path) || realpathSync(path) !== resolve(path)) throw Error('A canonical absolute directory is required');
   const stat = lstatSync(path);
@@ -52,7 +56,7 @@ export function inspectOwnedWorktree(journal) {
     if (record.schemaVersion !== 1 || record.status !== 'allocated' || !/^[a-f0-9-]{36}$/.test(record.id) ||
         record.path !== resolve(record.parent, `lighthouse-task-${record.id}`) || resolve(journal) !== resolve(dirname(journal), `${record.id}.json`) || !record.rootIdentity || !record.parentIdentity) throw Error('Incomplete ownership');
     const parent = safeDirectory(record.parent), root = safeDirectory(record.path);
-    if (parent.dev !== record.parentIdentity.dev || parent.ino !== record.parentIdentity.ino || root.dev !== record.rootIdentity.dev || root.ino !== record.rootIdentity.ino) throw Error('Filesystem identity changed');
+    if (!sameIdentity(parent, record.parentIdentity) || !sameIdentity(root, record.rootIdentity)) throw Error('Filesystem identity changed');
     const common = cwd => resolve(cwd, git(cwd, 'rev-parse', '--git-common-dir'));
     if (realpathSync(record.repository) !== record.repository || common(record.path) !== common(record.repository) || git(record.path, 'rev-parse', '--show-toplevel') !== record.path || git(record.path, 'branch', '--show-current') !== record.branch) throw Error('Worktree identity changed');
     return { valid: true, record };
@@ -68,7 +72,17 @@ export function inspectOwnedGitWorktree(journal) {
     const entry = entries.map(value => value.split('\0')).find(fields => fields.includes(`worktree ${record.path}`));
     const problems = [];
     if (!entry || entry.some(field => field === 'locked' || field.startsWith('locked ') || field === 'prunable' || field.startsWith('prunable '))) problems.push('Worktree is missing, locked or prunable');
-    if (git(record.path, 'status', '--porcelain=v1', '-z', '--untracked-files=all', '--ignored=matching', '--ignore-submodules=none')) problems.push('Worktree contains local, untracked or ignored files; preserve until ownership is established');
+    const status = git(record.path, 'status', '--porcelain=v1', '-z', '--untracked-files=all', '--ignored=matching', '--ignore-submodules=none').split('\0').filter(Boolean);
+    let ownedNodeModules = false;
+    if (record.nodeModules) {
+      try {
+        const nodeModules = lstatSync(resolve(record.path, 'node_modules'));
+        const marker = resolve(record.path, 'node_modules', '.lighthouse-owned');
+        const markerStat = lstatSync(marker);
+        ownedNodeModules = nodeModules.isDirectory() && !nodeModules.isSymbolicLink() && sameIdentity(nodeModules, record.nodeModules) && markerStat.isFile() && !markerStat.isSymbolicLink() && markerStat.size < 100 && readFileSync(marker, 'utf8') === record.nodeModules.marker;
+      } catch { /* Missing or replaced artifacts do not count as owned. */ }
+    }
+    if (status.some(item => item !== '!! node_modules/' || !ownedNodeModules)) problems.push('Worktree contains local, untracked or ignored files; preserve until ownership is established');
     const head = git(record.path, 'rev-parse', '--verify', 'HEAD');
     if (!/^[a-f0-9]{40,64}$/.test(head)) problems.push('Worktree head is unavailable');
     for (const name of ['index.lock', 'HEAD.lock', 'MERGE_HEAD', 'CHERRY_PICK_HEAD', 'REVERT_HEAD', 'rebase-merge', 'rebase-apply', 'sequencer']) {
@@ -78,4 +92,17 @@ export function inspectOwnedGitWorktree(journal) {
     }
     return { valid: problems.length === 0, problems, head, record };
   } catch { return { valid: false, problems: ['Worktree Git state is unavailable'] }; }
+}
+
+// Allocate before an installer writes to the directory; pre-existing directories are never adopted.
+export function allocateOwnedNodeModules(journal) {
+  const ownership = inspectOwnedWorktree(journal);
+  if (!ownership.valid || ownership.record.nodeModules) throw Error('Cannot allocate a node_modules directory for this worktree');
+  const path = resolve(ownership.record.path, 'node_modules');
+  mkdirSync(path, { mode: 0o755 });
+  const marker = randomUUID();
+  writeFileSync(resolve(path, '.lighthouse-owned'), marker, { mode: 0o600, flag: 'wx' });
+  ownership.record.nodeModules = { ...identity(lstatSync(path)), marker };
+  persist(journal, ownership.record);
+  return path;
 }

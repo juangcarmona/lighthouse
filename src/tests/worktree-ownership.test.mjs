@@ -4,7 +4,7 @@ import { mkdtempSync, mkdirSync, rmSync, readFileSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { createOwnedWorktree, inspectOwnedWorktree, inspectOwnedGitWorktree } from '../packages/sdlc/src/worktree-ownership.mjs';
+import { createOwnedWorktree, inspectOwnedWorktree, inspectOwnedGitWorktree, allocateOwnedNodeModules } from '../packages/sdlc/src/worktree-ownership.mjs';
 
 const git = (cwd, ...args) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 test('only an allocated task worktree with unchanged filesystem identity is recognized', () => {
@@ -20,13 +20,21 @@ test('only an allocated task worktree with unchanged filesystem identity is reco
     writeFileSync(join(task.path, 'untracked'), 'not disposable');
     assert.equal(inspectOwnedGitWorktree(task.journal).valid, false);
     rmSync(join(task.path, 'untracked'));
-    writeFileSync(join(task.path, '.gitignore'), 'scratch/\n');
+    writeFileSync(join(task.path, '.gitignore'), 'scratch/\nnode_modules/\n');
     git(task.path, 'add', '.gitignore');
     git(task.path, 'commit', '-m', 'ignore scratch');
     mkdirSync(join(task.path, 'scratch'));
     writeFileSync(join(task.path, 'scratch', 'data'), 'preserve');
     assert.equal(inspectOwnedGitWorktree(task.journal).valid, false);
     rmSync(join(task.path, 'scratch'), { recursive: true });
+    const modules = allocateOwnedNodeModules(task.journal);
+    writeFileSync(join(modules, 'package'), 'regenerable');
+    assert.equal(inspectOwnedGitWorktree(task.journal).valid, true);
+    rmSync(modules, { recursive: true });
+    mkdirSync(modules);
+    writeFileSync(join(modules, 'package'), 'unknown');
+    assert.equal(inspectOwnedGitWorktree(task.journal).valid, false);
+    rmSync(modules, { recursive: true });
     git(repo, 'worktree', 'lock', task.path);
     assert.equal(inspectOwnedGitWorktree(task.journal).valid, false);
     git(repo, 'worktree', 'unlock', task.path);
