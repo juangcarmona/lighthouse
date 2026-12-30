@@ -1,0 +1,25 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, mkdirSync, rmSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { createOwnedWorktree, inspectOwnedWorktree } from '../packages/sdlc/src/worktree-ownership.mjs';
+
+const git = (cwd, ...args) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+test('only an allocated task worktree with unchanged filesystem identity is recognized', () => {
+  const root = mkdtempSync(join(tmpdir(), 'lighthouse-owned-'));
+  const repo = join(root, 'repo'), parent = join(root, 'tasks'), journals = join(root, 'journals');
+  mkdirSync(repo); mkdirSync(parent);
+  try {
+    git(repo, 'init'); git(repo, 'config', 'user.email', 'test@example.invalid'); git(repo, 'config', 'user.name', 'Test');
+    writeFileSync(join(repo, 'tracked'), 'original'); git(repo, 'add', 'tracked'); git(repo, 'commit', '-m', 'initial');
+    const task = createOwnedWorktree({ repository: repo, parent, journalDirectory: journals, branch: 'task/test', startPoint: git(repo, 'rev-parse', 'HEAD'), task: 'test-1' });
+    assert.equal(inspectOwnedWorktree(task.journal).valid, true);
+    const record = JSON.parse(readFileSync(task.journal, 'utf8'));
+    record.rootIdentity.ino++;
+    writeFileSync(task.journal, JSON.stringify(record));
+    assert.equal(inspectOwnedWorktree(task.journal).valid, false);
+    git(repo, 'worktree', 'remove', task.path);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
