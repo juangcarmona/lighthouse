@@ -28,7 +28,7 @@ Change implementation, integration evidence, host resource ownership and adopter
 
 ## Open Questions
 
-None.
+No additional owner decision is identified. The proposed rule adds an impact on `BC-FOUNDATION` that still needs review. The host retains its observations and operating authority; this change does not transfer runtime ownership to Lighthouse.
 
 ## Product Acceptance
 
