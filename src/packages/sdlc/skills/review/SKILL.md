@@ -23,6 +23,14 @@ For human-facing reports, retrospectives or agent-facing instructions, read and 
 
 The completed change has a durable review result, classified findings and a clear follow-up owner.
 
+## Task workspace completion
+
+After integration, identify any task-owned Git worktree and disposable resources. The host must verify its authority and the task ownership before cleanup. For a squash merge, verify that the merged pull request targets the intended branch and its exact head matches the worktree HEAD. A merge commit alone does not establish that match.
+
+Before removing a worktree, check for local or untracked work, unpublished commits, locks, active processes, mounts and service dependencies. Check ignored files and task-owned containers and temporary directories. Preserve the main checkout, work owned by another session, persistent or shared resources, and anything with unknown ownership or activity. When authorized and all checks establish safety, use `git worktree remove` without force. Report removed and retained resources and the reason for each retention.
+
+Report space and inode observations, including temporary storage, when the host can obtain them. Respect the host admission state. If the review worker lacks host visibility or authority, report cleanup as pending; do not infer absence from the worker container. Follow any stricter owner instruction before removing existing worktrees.
+
 ## Retrospective and continuity
 
 Compare the accepted work item, changed paths, integrated revision and authenticated post-merge checks. Preserve missing and pending evidence. Check instructions affected by the delivered change and report stale or conflicting guidance with file references; an intentional host-specific difference is not drift by itself.
